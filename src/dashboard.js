@@ -5,6 +5,14 @@ const logo = icon('<path d="M4 5.5c2.8-1 5-.7 8 1.1v12c-3-1.8-5.2-2.1-8-1.1z"/><
 const menu = icon('<path d="M4 7h16M4 12h16M4 17h16"/>')
 const home = icon('<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>')
 const education = icon('<path d="m3 10 9-6 9 6v10H3z"/><path d="M9 20v-6h6v6M12 7v2"/>')
+const more = icon('<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>')
+const actionIcons = {
+  Editar: icon('<path d="m4 20 4-.8L19 8.2 15.8 5 4.8 16z"/><path d="m14.5 6.3 3.2 3.2"/>'),
+  Reactivar: icon('<path d="M20 7v5h-5"/><path d="M19 12a7 7 0 1 1-2-5"/>'),
+  Bloquear: icon('<rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v2"/>'),
+  Archivar: icon('<path d="M4 8h16v12H4zM3 4h18v4H3zM10 12h4"/>'),
+}
+const pageSize = 10
 
 export function renderDashboard(supabase, onSignOut) {
   const app = document.querySelector('#app')
@@ -33,6 +41,22 @@ export function renderDashboard(supabase, onSignOut) {
   const content = app.querySelector('#main-content')
   let isAdmin = false
   let page = 'inicio'
+
+  const shell = app.querySelector('.app-shell')
+  shell.addEventListener('click', (event) => {
+    shell.querySelectorAll('.row-actions[open]').forEach((details) => {
+      if (!details.contains(event.target)) details.open = false
+    })
+  })
+  shell.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return
+    const details = event.target.closest('.row-actions[open]')
+    if (details) {
+      details.open = false
+      details.querySelector('summary').focus()
+      event.preventDefault()
+    }
+  })
 
   function closeMenu() {
     sidebar.classList.remove('is-open')
@@ -85,9 +109,14 @@ export function renderDashboard(supabase, onSignOut) {
       <nav class="module-tabs" aria-label="Sistema Educativo"><button class="module-tab ${regionView ? 'active' : ''}" type="button" data-section="regiones" ${regionView ? 'aria-current="page"' : ''}>Regiones</button><button class="module-tab ${!regionView ? 'active' : ''}" type="button" data-section="distritales" ${!regionView ? 'aria-current="page"' : ''}>Distritales</button></nav>
       <section class="district-panel" aria-labelledby="district-title">
         <div class="district-heading"><div><h2 id="district-title">${title}</h2><p>Administra las ${plural} y su estado.</p></div><button class="primary-button" id="add-district" type="button" disabled><span aria-hidden="true">＋</span> Nueva ${singular}</button></div>
-        <div class="district-toolbar"><label for="status-filter">Estado</label><select id="status-filter"><option value="todas">Todas</option><option value="activa">Activas</option><option value="bloqueada">Bloqueadas</option><option value="archivada">Archivadas</option></select></div>
+        <div class="district-toolbar">
+          <label for="search-field">Buscar por</label><select id="search-field"><option value="nombre">Nombre</option><option value="codigo">Código</option><option value="numero">Número</option><option value="email">Correo</option></select>
+          <label class="sr-only" for="search-filter">Buscar ${plural}</label><input id="search-filter" type="search" placeholder="Escribe para buscar" autocomplete="off">
+          <label for="status-filter">Estado</label><select id="status-filter"><option value="todas">Todas</option><option value="activa">Activas</option><option value="bloqueada">Bloqueadas</option><option value="archivada">Archivadas</option></select>
+        </div>
         <p id="district-message" class="district-message" role="status" aria-live="polite"></p>
         <div id="district-list" aria-live="polite"><p class="empty-state">Cargando ${plural}…</p></div>
+        <nav class="pagination" aria-label="Paginación de ${plural}" hidden><span id="page-info" aria-live="polite"></span><div><button class="secondary-button" id="previous-page" type="button">Anterior</button><button class="secondary-button" id="next-page" type="button">Siguiente</button></div></nav>
       </section>
       <dialog id="district-dialog" aria-labelledby="dialog-title">
         <form id="district-form">
@@ -107,6 +136,12 @@ export function renderDashboard(supabase, onSignOut) {
     const list = content.querySelector('#district-list')
     const message = content.querySelector('#district-message')
     const filter = content.querySelector('#status-filter')
+    const searchField = content.querySelector('#search-field')
+    const search = content.querySelector('#search-filter')
+    const pagination = content.querySelector('.pagination')
+    const pageInfo = content.querySelector('#page-info')
+    const previousPage = content.querySelector('#previous-page')
+    const nextPage = content.querySelector('#next-page')
     const dialog = content.querySelector('#district-dialog')
     const form = content.querySelector('#district-form')
     const formMessage = content.querySelector('#district-form-message')
@@ -114,22 +149,32 @@ export function renderDashboard(supabase, onSignOut) {
     let rows = []
     let regions = []
     let editing = null
+    let currentPage = 0
+    let total = 0
+    let requestId = 0
+    let searchTimer
 
     function showRows() {
-      const visible = rows.filter((row) => filter.value === 'todas' || row.estado === filter.value)
       list.replaceChildren()
-      if (!visible.length) {
+      pagination.hidden = !total
+      if (!rows.length) {
         const empty = document.createElement('p')
         empty.className = 'empty-state'
-        empty.textContent = rows.length ? `No hay ${plural} en este estado.` : `Todavía no hay ${plural}. Crea la primera para comenzar.`
+        empty.textContent = filter.value !== 'todas' || search.value.trim()
+          ? `No hay ${plural} que coincidan con los filtros.`
+          : `Todavía no hay ${plural}. Crea la primera para comenzar.`
         list.append(empty)
         return
       }
+      const start = currentPage * pageSize + 1
+      pageInfo.textContent = `${start}–${start + rows.length - 1} de ${total}`
+      previousPage.disabled = currentPage === 0
+      nextPage.disabled = start + rows.length - 1 >= total
       const table = document.createElement('table')
       table.className = 'district-table'
       table.innerHTML = `<thead><tr>${regionView ? '' : '<th>Región</th>'}<th>Nombre</th><th>Código</th><th>Número</th><th>Correo electrónico</th><th>Estado</th><th>Acciones</th></tr></thead><tbody></tbody>`
       const tbody = table.querySelector('tbody')
-      for (const row of visible) {
+      for (const row of rows) {
         const tr = document.createElement('tr')
         const fields = [['Nombre', row.nombre], ['Código', row.codigo], ['Número', String(row.numero)], ['Correo', row.email]]
         if (!regionView) fields.unshift(['Región', regions.find((region) => region.id === row.region_id)?.nombre ?? 'Región no disponible'])
@@ -148,15 +193,24 @@ export function renderDashboard(supabase, onSignOut) {
         tr.append(status)
         const actions = document.createElement('td')
         actions.dataset.label = 'Acciones'
-        const wrap = document.createElement('div')
+        const wrap = document.createElement('details')
         wrap.className = 'row-actions'
+        const trigger = document.createElement('summary')
+        trigger.setAttribute('aria-label', `Acciones: ${row.nombre}`)
+        trigger.innerHTML = more
+        const actionList = document.createElement('div')
+        actionList.className = 'action-list'
+        wrap.append(trigger, actionList)
         const addAction = (text, action) => {
           const button = document.createElement('button')
           button.type = 'button'
-          button.textContent = text
+          button.innerHTML = `${actionIcons[text]}<span>${text}</span>`
           button.setAttribute('aria-label', `${text}: ${row.nombre}`)
-          button.addEventListener('click', action)
-          wrap.append(button)
+          button.addEventListener('click', () => {
+            wrap.open = false
+            action()
+          })
+          actionList.append(button)
         }
         addAction('Editar', () => openForm(row))
         if (row.estado !== 'activa') addAction('Reactivar', () => changeState(row, 'activa'))
@@ -170,16 +224,39 @@ export function renderDashboard(supabase, onSignOut) {
     }
 
     async function load() {
+      const currentRequest = ++requestId
+      pagination.hidden = true
+      list.innerHTML = `<p class="empty-state">Cargando ${plural}…</p>`
+      message.textContent = ''
+      const term = search.value.trim()
+      if (term && searchField.value === 'numero' && (!/^\d+$/.test(term) || Number(term) < 1 || Number(term) > 2147483647)) {
+        list.replaceChildren()
+        message.classList.remove('success')
+        message.textContent = 'Para buscar por número, introduce un número entero válido.'
+        return false
+      }
+      let query = supabase.from(kind).select(`id,nombre,codigo,numero,email,estado${regionView ? '' : ',region_id'}`, { count: 'exact' }).order('numero')
+      if (filter.value !== 'todas') query = query.eq('estado', filter.value)
+      if (term) {
+        query = searchField.value === 'numero'
+          ? query.eq('numero', Number(term))
+          : query.ilike(searchField.value, `%${term.replace(/[\\%_*]/g, '\\$&')}%`)
+      }
       const results = await Promise.all([
-        supabase.from(kind).select(`id,nombre,codigo,numero,email,estado${regionView ? '' : ',region_id'}`).order('numero'),
-        ...(regionView ? [] : [supabase.from('regiones').select('id,nombre,estado').order('numero')]),
+        query.range(currentPage * pageSize, (currentPage + 1) * pageSize - 1),
+        ...(regionView ? [] : [loadRegions()]),
       ])
-      if (!content.isConnected || page !== 'sistema-educativo' || !list.isConnected) return false
+      if (currentRequest !== requestId || !content.isConnected || page !== 'sistema-educativo' || !list.isConnected) return false
       if (results.some(({ error }) => error)) {
         list.replaceChildren()
         message.classList.remove('success')
         message.textContent = `No se pudieron cargar las ${plural}. Inténtalo nuevamente.`
         return false
+      }
+      total = results[0].count
+      if (currentPage > 0 && currentPage * pageSize >= total) {
+        currentPage = Math.max(0, Math.ceil(total / pageSize) - 1)
+        return load()
       }
       message.textContent = ''
       rows = results[0].data
@@ -188,6 +265,17 @@ export function renderDashboard(supabase, onSignOut) {
       if (addButton.disabled) message.textContent = 'Crea o reactiva una región para poder agregar distritales.'
       showRows()
       return true
+    }
+
+    async function loadRegions() {
+      const data = []
+      const batchSize = 500
+      for (let offset = 0; ; offset += batchSize) {
+        const result = await supabase.from('regiones').select('id,nombre,estado').order('numero').range(offset, offset + batchSize - 1)
+        if (result.error) return result
+        data.push(...result.data)
+        if (result.data.length < batchSize) return { data, error: null }
+      }
     }
 
     function openForm(row = null) {
@@ -225,7 +313,20 @@ export function renderDashboard(supabase, onSignOut) {
       }
     }
 
-    filter.addEventListener('change', showRows)
+    function refreshFilters() {
+      clearTimeout(searchTimer)
+      currentPage = 0
+      load()
+    }
+    filter.addEventListener('change', refreshFilters)
+    searchField.addEventListener('change', refreshFilters)
+    search.addEventListener('input', () => {
+      requestId += 1
+      clearTimeout(searchTimer)
+      searchTimer = setTimeout(refreshFilters, 300)
+    })
+    previousPage.addEventListener('click', () => { currentPage -= 1; load() })
+    nextPage.addEventListener('click', () => { currentPage += 1; load() })
     content.querySelectorAll('[data-section]').forEach((tab) => tab.addEventListener('click', () => renderSystem(tab.dataset.section)))
     addButton.addEventListener('click', () => openForm())
     dialog.querySelectorAll('.close-dialog').forEach((button) => button.addEventListener('click', () => dialog.close()))

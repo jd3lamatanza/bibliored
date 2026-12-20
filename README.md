@@ -34,6 +34,8 @@ La jerarquía prevista es regional → distrital → areal → escolar → bibli
 
 Cada distrital pertenece obligatoriamente a una región. Solo pueden crearse o reasignarse distritales a regiones activas. Bloquear o archivar una región conserva las distritales ya asignadas y permite seguir editándolas; no cambia su estado. La base de datos limita estas operaciones al rol admin mediante RLS.
 
+Las listas de regiones y distritales se pueden filtrar por estado y buscar por nombre, código, número o correo. Se muestran diez registros por página; las acciones de cada registro están en su menú de tres puntos.
+
 El acceso a la página no sustituye la autorización del servidor. Antes de incorporar otros módulos se deben definir los alcances territoriales y aplicar políticas RLS específicas. El código publicado es público: nunca se deben colocar contraseñas ni claves privilegiadas en el cliente.
 
 Las migraciones están en `supabase/migrations/` y la función de acceso en `supabase/functions/login/`. El envío de correos depende de la configuración de correo de Supabase; para producción configura un proveedor SMTP propio y comprueba la entrega de recuperación.

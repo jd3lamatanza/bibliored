@@ -211,8 +211,10 @@ h1 { margin-bottom: 7px; color: #173e59; font-size: clamp(26px, 2.8vw, 33px); fo
 .primary-button:disabled { opacity: .65; cursor: wait; }
 .secondary-button { border-color: #d7e8f1; background: white; color: #426c84; }
 .secondary-button:hover { background: #f0f8fc; }
-.district-toolbar { display: flex; align-items: center; gap: 10px; margin: 25px 0 12px; color: #64869a; font-size: 12px; font-weight: 600; }
-.district-toolbar select { padding: 8px 30px 8px 10px; border: 1px solid #d9eaf2; border-radius: 8px; background: white; color: #315d76; }
+.district-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 25px 0 12px; color: #64869a; font-size: 12px; font-weight: 600; }
+.district-toolbar select, .district-toolbar input { min-width: 0; padding: 8px 10px; border: 1px solid #d9eaf2; border-radius: 8px; background: white; color: #315d76; }
+.district-toolbar input { flex: 1 1 180px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .district-message { color: #a53d3d; font-size: 12px; line-height: 1.5; }
 .district-message.success { color: #247650; }
 .district-message:empty { display: none; }
@@ -224,9 +226,18 @@ h1 { margin-bottom: 7px; color: #173e59; font-size: clamp(26px, 2.8vw, 33px); fo
 .status-activa { background: #e4f5ee; color: #247650; }
 .status-bloqueada { background: #fff2dd; color: #946311; }
 .status-archivada { background: #edf2f5; color: #617986; }
-.row-actions { display: flex; flex-wrap: wrap; gap: 5px; }
-.row-actions button { padding: 6px 7px; border: 0; border-radius: 6px; background: #eef7fc; color: #277ca7; font-size: 11px; transition: background-color .2s, transform .2s; }
-.row-actions button:hover { transform: translateY(-1px); background: #d8eef9; }
+.row-actions { position: relative; width: max-content; margin-left: auto; }
+.row-actions summary { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 8px; background: #eef7fc; color: #277ca7; cursor: pointer; list-style: none; transition: background-color .2s; }
+.row-actions summary::-webkit-details-marker { display: none; }
+.row-actions summary:hover, .row-actions[open] summary { background: #d8eef9; }
+.row-actions svg { width: 17px; height: 17px; flex: none; }
+.action-list { position: absolute; z-index: 3; top: calc(100% + 4px); right: 0; min-width: 150px; padding: 5px; border: 1px solid #d9eaf2; border-radius: 10px; background: white; box-shadow: 0 8px 24px rgba(20, 74, 105, .16); }
+.action-list button { display: flex; align-items: center; gap: 9px; width: 100%; padding: 9px; border: 0; border-radius: 6px; background: transparent; color: #315d76; font-size: 12px; text-align: left; transition: background-color .2s; }
+.action-list button:hover, .action-list button:focus-visible { background: #eef7fc; }
+.pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding-top: 16px; color: #64869a; font-size: 12px; }
+.pagination[hidden] { display: none; }
+.pagination > div { display: flex; gap: 7px; }
+.pagination button:disabled { opacity: .5; cursor: not-allowed; }
 #district-dialog { width: min(520px, calc(100% - 32px)); max-height: calc(100% - 32px); padding: 28px; border: 1px solid #d9eaf3; border-radius: 16px; box-shadow: 0 20px 70px rgba(0, 40, 75, .25); }
 #district-dialog::backdrop { background: rgba(5, 35, 57, .55); }
 .dialog-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 15px; }
@@ -248,9 +259,9 @@ h1 { margin-bottom: 7px; color: #173e59; font-size: clamp(26px, 2.8vw, 33px); fo
   .district-table tr { padding: 12px 0; border-top: 1px solid #eaf2f6; }
   .district-table td { display: flex; justify-content: space-between; gap: 15px; padding: 6px 0; border: 0; text-align: right; }
   .district-table td::before { content: attr(data-label); color: #7894a5; font-size: 11px; font-weight: 700; text-align: left; }
-  .row-actions { justify-content: flex-end; }
+  .district-toolbar input { flex-basis: 100%; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .nav-item, .brand-mark, .icon-button, .primary-button, .secondary-button, .row-actions button, .form-grid input, .form-grid select, .module-tab { transition: none; }
+  .nav-item, .brand-mark, .icon-button, .primary-button, .secondary-button, .row-actions summary, .row-actions button, .form-grid input, .form-grid select, .module-tab { transition: none; }
 }
