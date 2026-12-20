@@ -30,11 +30,11 @@ La identidad y el asistente de credenciales de Git se configuran localmente en `
 
 El registro público está deshabilitado. La función `login` resuelve el usuario en el servidor y no expone el correo de recuperación; Supabase Auth valida la contraseña. Las tablas de perfiles y límites de intentos están en un esquema privado, y la función SQL solo puede ejecutarse con el rol de servicio. El proveedor de Supabase también aplica sus propios límites; las solicitudes a Auth desde la función comparten su dirección de salida.
 
-La jerarquía prevista es regional → distrital → areal → escolar → bibliotecario. Por ahora, el módulo Sistema Educativo permite a administradores crear y editar regiones y distritales, bloquearlas, archivarlas y reactivarlas. Código, número y correo son obligatorios y únicos dentro de cada nivel; código y correo se comparan sin distinguir mayúsculas. Los estados son excluyentes.
+La jerarquía prevista es regional → distrital → areal → escolar → bibliotecario. Por ahora, el módulo Sistema Educativo permite a administradores crear y editar regiones, distritales y áreas, bloquearlas, archivarlas y reactivarlas. Código y número son obligatorios y únicos dentro de cada nivel; regiones y distritales también requieren un correo único. Código y correo se comparan sin distinguir mayúsculas. Las áreas no tienen correo. Los estados son excluyentes.
 
-Cada distrital pertenece obligatoriamente a una región. Solo pueden crearse o reasignarse distritales a regiones activas. Bloquear o archivar una región conserva las distritales ya asignadas y permite seguir editándolas; no cambia su estado. La base de datos limita estas operaciones al rol admin mediante RLS.
+Cada distrital pertenece obligatoriamente a una región y cada área a una distrital. Solo pueden crearse o reasignarse registros a su nivel superior activo. Bloquear o archivar una región o distrital conserva los registros ya asignados y permite seguir editándolos; no cambia su estado. La base de datos limita estas operaciones al rol admin mediante RLS.
 
-Las listas de regiones y distritales se pueden filtrar por estado y buscar por nombre, código, número o correo. Se muestran diez registros por página; las acciones de cada registro están en su menú de tres puntos.
+Las listas se pueden filtrar por estado y buscar por nombre, código o número; las de regiones y distritales también por correo. Se muestran diez registros por página; las acciones de cada registro están en su menú de tres puntos.
 
 El acceso a la página no sustituye la autorización del servidor. Antes de incorporar otros módulos se deben definir los alcances territoriales y aplicar políticas RLS específicas. El código publicado es público: nunca se deben colocar contraseñas ni claves privilegiadas en el cliente.
 

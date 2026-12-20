@@ -101,16 +101,22 @@ export function renderDashboard(supabase, onSignOut) {
 
   async function renderSystem(kind) {
     const regionView = kind === 'regiones'
-    const singular = regionView ? 'región' : 'distrital'
-    const plural = regionView ? 'regiones' : 'distritales'
-    const title = regionView ? 'Regiones' : 'Distritales'
+    const areaView = kind === 'areas'
+    const singular = regionView ? 'región' : areaView ? 'área' : 'distrital'
+    const plural = regionView ? 'regiones' : areaView ? 'áreas' : 'distritales'
+    const title = regionView ? 'Regiones' : areaView ? 'Áreas' : 'Distritales'
+    const article = areaView ? 'el' : 'la'
+    const parentKind = areaView ? 'distritales' : 'regiones'
+    const parentField = areaView ? 'distrital_id' : 'region_id'
+    const parentName = areaView ? 'distrital' : 'región'
+    const parentTitle = areaView ? 'Distrital' : 'Región'
     content.innerHTML = `
       <div class="module-heading"><div><div class="eyebrow"><span></span> ADMINISTRACIÓN</div><h1>Sistema Educativo</h1><p class="module-subtitle">Organiza la estructura del sistema educativo.</p></div></div>
-      <nav class="module-tabs" aria-label="Sistema Educativo"><button class="module-tab ${regionView ? 'active' : ''}" type="button" data-section="regiones" ${regionView ? 'aria-current="page"' : ''}>Regiones</button><button class="module-tab ${!regionView ? 'active' : ''}" type="button" data-section="distritales" ${!regionView ? 'aria-current="page"' : ''}>Distritales</button></nav>
+      <nav class="module-tabs" aria-label="Sistema Educativo"><button class="module-tab ${regionView ? 'active' : ''}" type="button" data-section="regiones" ${regionView ? 'aria-current="page"' : ''}>Regiones</button><button class="module-tab ${kind === 'distritales' ? 'active' : ''}" type="button" data-section="distritales" ${kind === 'distritales' ? 'aria-current="page"' : ''}>Distritales</button><button class="module-tab ${areaView ? 'active' : ''}" type="button" data-section="areas" ${areaView ? 'aria-current="page"' : ''}>Áreas</button></nav>
       <section class="district-panel" aria-labelledby="district-title">
         <div class="district-heading"><div><h2 id="district-title">${title}</h2><p>Administra las ${plural} y su estado.</p></div><button class="primary-button" id="add-district" type="button" disabled><span aria-hidden="true">＋</span> Nueva ${singular}</button></div>
         <div class="district-toolbar">
-          <label for="search-field">Buscar por</label><select id="search-field"><option value="nombre">Nombre</option><option value="codigo">Código</option><option value="numero">Número</option><option value="email">Correo</option></select>
+          <label for="search-field">Buscar por</label><select id="search-field"><option value="nombre">Nombre</option><option value="codigo">Código</option><option value="numero">Número</option>${areaView ? '' : '<option value="email">Correo</option>'}</select>
           <label class="sr-only" for="search-filter">Buscar ${plural}</label><input id="search-filter" type="search" placeholder="Escribe para buscar" autocomplete="off">
           <label for="status-filter">Estado</label><select id="status-filter"><option value="todas">Todas</option><option value="activa">Activas</option><option value="bloqueada">Bloqueadas</option><option value="archivada">Archivadas</option></select>
         </div>
@@ -121,13 +127,13 @@ export function renderDashboard(supabase, onSignOut) {
       <dialog id="district-dialog" aria-labelledby="dialog-title">
         <form id="district-form">
           <div class="dialog-heading"><div><div class="eyebrow"><span></span> SISTEMA EDUCATIVO</div><h2 id="dialog-title">Nueva ${singular}</h2></div><button class="close-dialog" type="button" aria-label="Cerrar">×</button></div>
-          <p class="dialog-description">Completa los datos de la ${singular}. Todos los campos son obligatorios.</p>
+          <p class="dialog-description">Completa los datos ${areaView ? 'del' : 'de la'} ${singular}. Todos los campos son obligatorios.</p>
           <div class="form-grid">
-            ${regionView ? '' : '<div class="full-field"><label for="region-id">Región</label><select id="region-id" name="region_id" required></select></div>'}
+            ${regionView ? '' : `<div class="full-field"><label for="parent-id">${parentTitle}</label><select id="parent-id" name="${parentField}" required></select></div>`}
             <label class="full-field">Nombre<input name="nombre" required maxlength="150" autocomplete="off"></label>
             <label>Código<input name="codigo" required maxlength="50" autocomplete="off"></label>
             <label>Número<input name="numero" type="number" required min="1" max="2147483647" step="1"></label>
-            <label class="full-field">Correo electrónico<input name="email" type="email" required maxlength="254" autocomplete="off"></label>
+            ${areaView ? '' : '<label class="full-field">Correo electrónico<input name="email" type="email" required maxlength="254" autocomplete="off"></label>'}
           </div>
           <p id="district-form-message" class="district-message" role="alert"></p>
           <div class="dialog-actions"><button class="secondary-button close-dialog" type="button">Cancelar</button><button class="primary-button" type="submit">Guardar ${singular}</button></div>
@@ -147,7 +153,7 @@ export function renderDashboard(supabase, onSignOut) {
     const formMessage = content.querySelector('#district-form-message')
     const addButton = content.querySelector('#add-district')
     let rows = []
-    let regions = []
+    let parents = []
     let editing = null
     let currentPage = 0
     let total = 0
@@ -172,12 +178,13 @@ export function renderDashboard(supabase, onSignOut) {
       nextPage.disabled = start + rows.length - 1 >= total
       const table = document.createElement('table')
       table.className = 'district-table'
-      table.innerHTML = `<thead><tr>${regionView ? '' : '<th>Región</th>'}<th>Nombre</th><th>Código</th><th>Número</th><th>Correo electrónico</th><th>Estado</th><th>Acciones</th></tr></thead><tbody></tbody>`
+      table.innerHTML = `<thead><tr>${regionView ? '' : `<th>${parentTitle}</th>`}<th>Nombre</th><th>Código</th><th>Número</th>${areaView ? '' : '<th>Correo electrónico</th>'}<th>Estado</th><th>Acciones</th></tr></thead><tbody></tbody>`
       const tbody = table.querySelector('tbody')
       for (const row of rows) {
         const tr = document.createElement('tr')
-        const fields = [['Nombre', row.nombre], ['Código', row.codigo], ['Número', String(row.numero)], ['Correo', row.email]]
-        if (!regionView) fields.unshift(['Región', regions.find((region) => region.id === row.region_id)?.nombre ?? 'Región no disponible'])
+        const fields = [['Nombre', row.nombre], ['Código', row.codigo], ['Número', String(row.numero)]]
+        if (!areaView) fields.push(['Correo', row.email])
+        if (!regionView) fields.unshift([parentTitle, parents.find((parent) => parent.id === row[parentField])?.nombre ?? `${parentTitle} no disponible`])
         for (const [label, value] of fields) {
           const td = document.createElement('td')
           td.dataset.label = label
@@ -235,7 +242,7 @@ export function renderDashboard(supabase, onSignOut) {
         message.textContent = 'Para buscar por número, introduce un número entero válido.'
         return false
       }
-      let query = supabase.from(kind).select(`id,nombre,codigo,numero,email,estado${regionView ? '' : ',region_id'}`, { count: 'exact' }).order('numero')
+      let query = supabase.from(kind).select(`id,nombre,codigo,numero,estado${areaView ? '' : ',email'}${regionView ? '' : `,${parentField}`}`, { count: 'exact' }).order('numero')
       if (filter.value !== 'todas') query = query.eq('estado', filter.value)
       if (term) {
         query = searchField.value === 'numero'
@@ -244,7 +251,7 @@ export function renderDashboard(supabase, onSignOut) {
       }
       const results = await Promise.all([
         query.range(currentPage * pageSize, (currentPage + 1) * pageSize - 1),
-        ...(regionView ? [] : [loadRegions()]),
+        ...(regionView ? [] : [loadParents()]),
       ])
       if (currentRequest !== requestId || !content.isConnected || page !== 'sistema-educativo' || !list.isConnected) return false
       if (results.some(({ error }) => error)) {
@@ -260,18 +267,18 @@ export function renderDashboard(supabase, onSignOut) {
       }
       message.textContent = ''
       rows = results[0].data
-      regions = regionView ? [] : results[1].data
-      addButton.disabled = !regionView && !regions.some((region) => region.estado === 'activa')
-      if (addButton.disabled) message.textContent = 'Crea o reactiva una región para poder agregar distritales.'
+      parents = regionView ? [] : results[1].data
+      addButton.disabled = !regionView && !parents.some((parent) => parent.estado === 'activa')
+      if (addButton.disabled) message.textContent = `Crea o reactiva una ${parentName} para poder agregar ${plural}.`
       showRows()
       return true
     }
 
-    async function loadRegions() {
+    async function loadParents() {
       const data = []
       const batchSize = 500
       for (let offset = 0; ; offset += batchSize) {
-        const result = await supabase.from('regiones').select('id,nombre,estado').order('numero').range(offset, offset + batchSize - 1)
+        const result = await supabase.from(parentKind).select('id,nombre,estado').order('numero').range(offset, offset + batchSize - 1)
         if (result.error) return result
         data.push(...result.data)
         if (result.data.length < batchSize) return { data, error: null }
@@ -284,23 +291,23 @@ export function renderDashboard(supabase, onSignOut) {
       formMessage.textContent = ''
       content.querySelector('#dialog-title').textContent = row ? `Editar ${singular}` : `Nueva ${singular}`
       if (!regionView) {
-        const select = form.elements.region_id
-        select.replaceChildren(new Option('Selecciona una región', ''))
-        for (const region of regions) {
-          if (region.estado === 'activa' || region.id === row?.region_id) {
-            select.add(new Option(`${region.nombre}${region.estado !== 'activa' ? ` (${region.estado})` : ''}`, region.id))
+        const select = form.elements[parentField]
+        select.replaceChildren(new Option(`Selecciona una ${parentName}`, ''))
+        for (const parent of parents) {
+          if (parent.estado === 'activa' || parent.id === row?.[parentField]) {
+            select.add(new Option(`${parent.nombre}${parent.estado !== 'activa' ? ` (${parent.estado})` : ''}`, parent.id))
           }
         }
-        if (row) select.value = row.region_id
+        if (row) select.value = row[parentField]
       }
-      if (row) for (const name of ['nombre', 'codigo', 'numero', 'email']) form.elements[name].value = row[name]
+      if (row) for (const name of ['nombre', 'codigo', 'numero', ...(areaView ? [] : ['email'])]) form.elements[name].value = row[name]
       dialog.showModal()
       form.elements.nombre.focus()
     }
 
     async function changeState(row, state) {
       const verbs = { activa: 'reactivar', bloqueada: 'bloquear', archivada: 'archivar' }
-      if (!window.confirm(`¿Deseas ${verbs[state]} la ${singular} «${row.nombre}»?`)) return
+      if (!window.confirm(`¿Deseas ${verbs[state]} ${article} ${singular} «${row.nombre}»?`)) return
       const { data, error } = await supabase.from(kind).update({ estado: state }).eq('id', row.id).select('id').maybeSingle()
       if (error || !data) {
         message.classList.remove('success')
@@ -336,10 +343,10 @@ export function renderDashboard(supabase, onSignOut) {
         nombre: form.elements.nombre.value.trim(),
         codigo: form.elements.codigo.value.trim(),
         numero: Number(form.elements.numero.value),
-        email: form.elements.email.value.trim(),
       }
-      if (!regionView) values.region_id = form.elements.region_id.value
-      if (!values.nombre || !values.codigo || (!regionView && !values.region_id) || !Number.isInteger(values.numero) || values.numero < 1 || values.numero > 2147483647) {
+      if (!areaView) values.email = form.elements.email.value.trim()
+      if (!regionView) values[parentField] = form.elements[parentField].value
+      if (!values.nombre || !values.codigo || (!regionView && !values[parentField]) || !Number.isInteger(values.numero) || values.numero < 1 || values.numero > 2147483647) {
         formMessage.textContent = 'Completa todos los campos correctamente.'
         return
       }
@@ -353,19 +360,19 @@ export function renderDashboard(supabase, onSignOut) {
         const { data, error } = await query.select('id').maybeSingle()
         if (error || !data) {
           formMessage.textContent = error?.code === '23505'
-            ? `El código, número o correo ya pertenece a otra ${singular}.`
+            ? `El código${areaView ? ' o número' : ', número o correo'} ya pertenece a otra ${singular}.`
             : !regionView && error?.code === '23514'
-              ? 'La región seleccionada debe estar activa. Actualiza la lista e inténtalo nuevamente.'
-              : `No se pudo guardar la ${singular}. Revisa los datos y tus permisos.`
+              ? `La ${parentName} seleccionada debe estar activa. Actualiza la lista e inténtalo nuevamente.`
+              : `No se pudo guardar ${article} ${singular}. Revisa los datos y tus permisos.`
           return
         }
         dialog.close()
         if (await load()) {
           message.classList.add('success')
-          message.textContent = `${regionView ? 'Región' : 'Distrital'} ${editing ? 'actualizada' : 'creada'} correctamente.`
+          message.textContent = `${regionView ? 'Región' : areaView ? 'Área' : 'Distrital'} ${editing ? 'actualizada' : 'creada'} correctamente.`
         }
       } catch {
-        formMessage.textContent = `No se pudo guardar la ${singular}. Inténtalo nuevamente.`
+        formMessage.textContent = `No se pudo guardar ${article} ${singular}. Inténtalo nuevamente.`
       } finally {
         button.disabled = false
       }
