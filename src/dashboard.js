@@ -1,158 +1,256 @@
 import './style.css'
 
-const icons = {
-  logo: '<path d="M4 5.5c2.8-1 5-.7 8 1.1v12c-3-1.8-5.2-2.1-8-1.1z"/><path d="M20 5.5c-2.8-1-5-.7-8 1.1v12c3-1.8 5.2-2.1 8-1.1z"/><path d="M8 9v4M16 9v4"/>',
-  grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
-  book: '<path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H19M8 7h7"/>',
-  exchange: '<path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4-4-4 4 4 4"/>',
-  school: '<path d="m3 10 9-6 9 6v10H3z"/><path d="M9 20v-6h6v6M12 7v2"/>',
-  users: '<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 4.5V20"/>',
-  chart: '<path d="M4 20h16M6 17v-5M12 17V5M18 17V9"/>',
-  bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-2 7-2 9h16c0-2-2-2-2-9M10 20h4"/>',
-  arrow: '<path d="M5 12h14m-5-5 5 5-5 5"/>',
-  up: '<path d="m5 15 5-5 3 3 6-6M15 7h4v4"/>',
-  calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
-  menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
-  spark: '<path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.7 2.3L22 19l-2.3.7L19 22l-.7-2.3L16 19l2.3-.7z"/>',
-}
+const icon = (path) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`
+const logo = icon('<path d="M4 5.5c2.8-1 5-.7 8 1.1v12c-3-1.8-5.2-2.1-8-1.1z"/><path d="M20 5.5c-2.8-1-5-.7-8 1.1v12c3-1.8 5.2-2.1 8-1.1z"/>')
+const menu = icon('<path d="M4 7h16M4 12h16M4 17h16"/>')
+const home = icon('<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>')
+const education = icon('<path d="m3 10 9-6 9 6v10H3z"/><path d="M9 20v-6h6v6M12 7v2"/>')
 
-const icon = (name, className = '') => `<svg class="${className}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name]}</svg>`
-
-const nav = [
-  ['grid', 'Inicio'],
-  ['book', 'Catálogo'],
-  ['exchange', 'Préstamos'],
-  ['school', 'Escuelas'],
-  ['users', 'Usuarios'],
-  ['chart', 'Informes'],
-]
-
-const stats = [
-  ['book', 'Libros registrados', '2.480', 'Ejemplares en catálogo', 'mint'],
-  ['exchange', 'Préstamos activos', '186', 'En circulación', 'blue'],
-  ['school', 'Escuelas', '24', 'Bibliotecas participantes', 'peach'],
-  ['users', 'Lectores', '1.204', 'Estudiantes registrados', 'purple'],
-]
-
-export function renderDashboard(onSignOut) {
-document.querySelector('#app').innerHTML = `
-  <div class="app-shell">
-    <aside class="sidebar" id="sidebar" aria-label="Navegación principal">
-      <a class="brand" href="#inicio" aria-label="BiblioRed, inicio">
-        <span class="brand-mark">${icon('logo')}</span>
-        <span class="brand-name">Biblio<span>Red</span><small>BIBLIOTECAS ESCOLARES</small></span>
-      </a>
-      <div class="nav-label">ESPACIO DE TRABAJO</div>
-      <nav class="navigation" aria-label="Módulos">
-        ${nav.map(([symbol, label], index) => index === 0
-          ? `<a class="nav-item active" href="#inicio" aria-current="page">${icon(symbol)}<span>${label}</span></a>`
-          : `<button class="nav-item" type="button" disabled title="Disponible próximamente">${icon(symbol)}<span>${label}</span></button>`).join('')}
-      </nav>
-      <div class="sidebar-bottom">
-        <div class="sidebar-note">
-          <span class="note-icon">${icon('spark')}</span>
-          <strong>Una red que conecta</strong>
-          <p>Con el corazón mirando al sur.</p>
-        </div>
-        <div class="sidebar-footer"><span class="status-dot"></span> Construyendo comunidad</div>
+export function renderDashboard(supabase, onSignOut) {
+  const app = document.querySelector('#app')
+  app.innerHTML = `
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar" aria-label="Navegación principal">
+        <a class="brand" href="#inicio"><span class="brand-mark">${logo}</span><span class="brand-name">Biblio<span>Red</span><small>BIBLIOTECAS ESCOLARES</small></span></a>
+        <div class="nav-label">ESPACIO DE TRABAJO</div>
+        <nav class="navigation" aria-label="Módulos">
+          <a class="nav-item active" href="#inicio" data-page="inicio" aria-current="page">${home}<span>Inicio</span></a>
+          <a class="nav-item" href="#sistema-educativo" data-page="sistema-educativo" hidden>${education}<span>Sistema Educativo</span></a>
+        </nav>
+        <div class="sidebar-bottom"><div class="sidebar-note"><strong>Una red que conecta</strong><p>Con el corazón mirando al sur.</p></div></div>
+      </aside>
+      <div class="main-shell">
+        <header class="topbar">
+          <div class="topbar-left"><button class="menu-button icon-button" type="button" aria-label="Abrir menú" aria-controls="sidebar" aria-expanded="false">${menu}</button><span class="breadcrumb"><span>Espacio de trabajo</span><span class="breadcrumb-divider">/</span><strong id="page-name">Inicio</strong></span></div>
+          <div class="topbar-right"><div class="profile"><span class="avatar">BR</span><span class="profile-text"><strong>Mi espacio</strong><small id="role-label"></small></span></div><button class="sign-out" type="button">Cerrar sesión</button></div>
+        </header>
+        <main class="content" id="main-content"><h1>Inicio</h1></main>
       </div>
-    </aside>
+    </div>`
 
-    <div class="main-shell">
-      <header class="topbar">
-        <div class="topbar-left">
-          <button class="menu-button icon-button" type="button" aria-label="Abrir menú" aria-controls="sidebar" aria-expanded="false">${icon('menu')}</button>
-          <span class="breadcrumb"><span>Espacio de trabajo</span><span class="breadcrumb-divider">/</span><strong>Inicio</strong></span>
-        </div>
-        <div class="topbar-right">
-          <span class="demo-pill"><span></span> Vista de ejemplo</span>
-          <button class="icon-button notification-button" type="button" disabled aria-label="Notificaciones no disponibles">${icon('bell')}</button>
-          <span class="topbar-separator"></span>
-          <div class="profile"><span class="avatar">BR</span><span class="profile-text"><strong>Bienvenido/a</strong><small>Panel de ejemplo</small></span></div>
-          <button class="sign-out" type="button">Cerrar sesión</button>
-        </div>
-      </header>
+  const sidebar = app.querySelector('.sidebar')
+  const menuButton = app.querySelector('.menu-button')
+  const content = app.querySelector('#main-content')
+  let isAdmin = false
+  let page = 'inicio'
 
-      <main id="inicio" class="content">
-        <div class="welcome-row">
-          <div>
-            <div class="eyebrow"><span></span> TU ESPACIO DE GESTIÓN</div>
-            <h1>Hola, ¡bienvenido/a! <span class="wave" aria-hidden="true">✦</span></h1>
-            <p class="intro">Con el corazón mirando al sur.</p>
-          </div>
-          <div class="date-chip">${icon('calendar')} <span>Tu biblioteca, conectada</span></div>
-        </div>
-
-        <section class="hero" aria-labelledby="hero-title">
-          <div class="hero-content">
-            <div class="hero-label">${icon('spark')} <span>UNA RED QUE NOS UNE</span></div>
-            <h2 id="hero-title">Grandes historias<br>comienzan aquí.</h2>
-            <p>Un espacio para conectar bibliotecas, acompañar lectores y hacer crecer nuestra comunidad.</p>
-            <span class="hero-caption">Bienvenido/a a BiblioRed ${icon('arrow')}</span>
-          </div>
-          <div class="hero-art" aria-hidden="true">
-            <span class="art-sun"></span><span class="art-star star-one">✳</span><span class="art-star star-two">✦</span>
-            <div class="art-circle"></div>
-            <div class="book-stack stack-one"><span></span><span></span><span></span></div>
-            <div class="book-stack stack-two"><span></span><span></span><span></span></div>
-            <div class="art-book"><span></span><span></span></div>
-            <div class="art-plant"><span></span><span></span><span></span><i></i></div>
-          </div>
-        </section>
-
-        <section class="overview" aria-labelledby="overview-title">
-          <div class="section-heading">
-            <div><h2 id="overview-title">Un vistazo a la red</h2><p>Un resumen de lo que sucede en tus bibliotecas.</p></div>
-            <span class="example-label">DATOS DE EJEMPLO</span>
-          </div>
-          <div class="stats-grid">
-            ${stats.map(([symbol, label, value, caption, color]) => `
-              <article class="stat-card">
-                <div class="stat-top"><span class="stat-icon ${color}">${icon(symbol)}</span><span class="stat-arrow">${icon('up')}</span></div>
-                <p class="stat-label">${label}</p><strong class="stat-value">${value}</strong><p class="stat-caption">${caption}</p>
-              </article>`).join('')}
-          </div>
-        </section>
-
-        <div class="lower-grid">
-          <section class="panel activity-panel" aria-labelledby="activity-title">
-            <div class="panel-heading"><div><h2 id="activity-title">Actividad reciente</h2><p>Las últimas novedades de la comunidad.</p></div><span class="small-tag">EJEMPLO</span></div>
-            <div class="activity-list">
-              <div class="activity"><span class="activity-icon mint">${icon('exchange')}</span><div><strong>Nuevo préstamo registrado</strong><p>Escuela Primaria N.º 12 <span>·</span> Hace 2 horas</p></div><span class="activity-badge">Préstamo</span></div>
-              <div class="activity"><span class="activity-icon peach">${icon('book')}</span><div><strong>Se agregó un libro al catálogo</strong><p>Escuela Primaria N.º 8 <span>·</span> Hace 4 horas</p></div><span class="activity-badge">Catálogo</span></div>
-              <div class="activity"><span class="activity-icon blue">${icon('users')}</span><div><strong>Un nuevo lector se sumó</strong><p>Escuela Primaria N.º 15 <span>·</span> Ayer</p></div><span class="activity-badge">Lectores</span></div>
-            </div>
-          </section>
-          <section class="panel inspiration-panel" aria-labelledby="inspiration-title">
-            <div class="quote-icon">“</div>
-            <span class="inspiration-label">PARA RECORDAR</span>
-            <h2 id="inspiration-title">Cada página es una puerta a algo nuevo.</h2>
-            <p>Sigamos construyendo espacios donde las historias encuentren lectores.</p>
-            <div class="inspiration-bottom"><span>HECHO PARA APRENDER</span>${icon('spark')}</div>
-          </section>
-        </div>
-        <footer class="footer"><span>© BiblioRed · Bibliotecas que conectan</span><span>Con el corazón mirando al sur <span class="footer-heart">♥</span></span></footer>
-      </main>
-    </div>
-  </div>
-`
-
-const menuButton = document.querySelector('.menu-button')
-const sidebar = document.querySelector('.sidebar')
-
-menuButton.addEventListener('click', () => {
-  const isOpen = sidebar.classList.toggle('is-open')
-  menuButton.setAttribute('aria-expanded', String(isOpen))
-  menuButton.setAttribute('aria-label', isOpen ? 'Cerrar menú' : 'Abrir menú')
-})
-
-sidebar.addEventListener('click', (event) => {
-  if (event.target.closest('a')) {
+  function closeMenu() {
     sidebar.classList.remove('is-open')
     menuButton.setAttribute('aria-expanded', 'false')
     menuButton.setAttribute('aria-label', 'Abrir menú')
   }
-})
 
-document.querySelector('.sign-out').addEventListener('click', onSignOut)
+  menuButton.addEventListener('click', () => {
+    const open = sidebar.classList.toggle('is-open')
+    menuButton.setAttribute('aria-expanded', String(open))
+    menuButton.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú')
+  })
+  app.querySelector('.sign-out').addEventListener('click', onSignOut)
+  app.querySelector('.navigation').addEventListener('click', (event) => {
+    const link = event.target.closest('[data-page]')
+    if (!link || (link.dataset.page === 'sistema-educativo' && !isAdmin)) return
+    event.preventDefault()
+    navigate(link.dataset.page)
+    closeMenu()
+  })
+  app.querySelector('.brand').addEventListener('click', (event) => {
+    event.preventDefault()
+    navigate('inicio')
+    closeMenu()
+  })
+
+  function navigate(next) {
+    page = next
+    app.querySelectorAll('[data-page]').forEach((link) => {
+      const active = link.dataset.page === next
+      link.classList.toggle('active', active)
+      if (active) link.setAttribute('aria-current', 'page')
+      else link.removeAttribute('aria-current')
+    })
+    app.querySelector('#page-name').textContent = next === 'inicio' ? 'Inicio' : 'Sistema Educativo'
+    if (next === 'inicio') {
+      content.innerHTML = '<h1>Inicio</h1>'
+    } else {
+      renderDistricts()
+    }
+  }
+
+  async function renderDistricts() {
+    content.innerHTML = `
+      <div class="module-heading"><div><div class="eyebrow"><span></span> ADMINISTRACIÓN</div><h1>Sistema Educativo</h1><p class="module-subtitle">Organiza la estructura del sistema educativo.</p></div></div>
+      <div class="module-tabs"><span class="module-tab" aria-current="page">Distritales</span></div>
+      <section class="district-panel" aria-labelledby="district-title">
+        <div class="district-heading"><div><h2 id="district-title">Distritales</h2><p>Administra las distritales y su estado.</p></div><button class="primary-button" id="add-district" type="button"><span aria-hidden="true">＋</span> Nueva distrital</button></div>
+        <div class="district-toolbar"><label for="status-filter">Estado</label><select id="status-filter"><option value="todas">Todas</option><option value="activa">Activas</option><option value="bloqueada">Bloqueadas</option><option value="archivada">Archivadas</option></select></div>
+        <p id="district-message" class="district-message" role="status" aria-live="polite"></p>
+        <div id="district-list" aria-live="polite"><p class="empty-state">Cargando distritales…</p></div>
+      </section>
+      <dialog id="district-dialog" aria-labelledby="dialog-title">
+        <form id="district-form">
+          <div class="dialog-heading"><div><div class="eyebrow"><span></span> SISTEMA EDUCATIVO</div><h2 id="dialog-title">Nueva distrital</h2></div><button class="close-dialog" type="button" aria-label="Cerrar">×</button></div>
+          <p class="dialog-description">Completa los datos de la distrital. Todos los campos son obligatorios.</p>
+          <div class="form-grid">
+            <label class="full-field">Nombre<input name="nombre" required maxlength="150" autocomplete="off"></label>
+            <label>Código<input name="codigo" required maxlength="50" autocomplete="off"></label>
+            <label>Número<input name="numero" type="number" required min="1" max="2147483647" step="1"></label>
+            <label class="full-field">Correo electrónico<input name="email" type="email" required maxlength="254" autocomplete="off"></label>
+          </div>
+          <p id="district-form-message" class="district-message" role="alert"></p>
+          <div class="dialog-actions"><button class="secondary-button close-dialog" type="button">Cancelar</button><button class="primary-button" type="submit">Guardar distrital</button></div>
+        </form>
+      </dialog>`
+    const list = content.querySelector('#district-list')
+    const message = content.querySelector('#district-message')
+    const filter = content.querySelector('#status-filter')
+    const dialog = content.querySelector('#district-dialog')
+    const form = content.querySelector('#district-form')
+    const formMessage = content.querySelector('#district-form-message')
+    let rows = []
+    let editing = null
+
+    function showRows() {
+      const visible = rows.filter((row) => filter.value === 'todas' || row.estado === filter.value)
+      list.replaceChildren()
+      if (!visible.length) {
+        const empty = document.createElement('p')
+        empty.className = 'empty-state'
+        empty.textContent = rows.length ? 'No hay distritales en este estado.' : 'Todavía no hay distritales. Crea la primera para comenzar.'
+        list.append(empty)
+        return
+      }
+      const table = document.createElement('table')
+      table.className = 'district-table'
+      table.innerHTML = '<thead><tr><th>Nombre</th><th>Código</th><th>Número</th><th>Correo electrónico</th><th>Estado</th><th>Acciones</th></tr></thead><tbody></tbody>'
+      const tbody = table.querySelector('tbody')
+      for (const row of visible) {
+        const tr = document.createElement('tr')
+        for (const [label, value] of [['Nombre', row.nombre], ['Código', row.codigo], ['Número', String(row.numero)], ['Correo', row.email]]) {
+          const td = document.createElement('td')
+          td.dataset.label = label
+          td.textContent = value
+          tr.append(td)
+        }
+        const status = document.createElement('td')
+        status.dataset.label = 'Estado'
+        const badge = document.createElement('span')
+        badge.className = `status-badge status-${row.estado}`
+        badge.textContent = { activa: 'Activa', bloqueada: 'Bloqueada', archivada: 'Archivada' }[row.estado]
+        status.append(badge)
+        tr.append(status)
+        const actions = document.createElement('td')
+        actions.dataset.label = 'Acciones'
+        const wrap = document.createElement('div')
+        wrap.className = 'row-actions'
+        const addAction = (text, action) => {
+          const button = document.createElement('button')
+          button.type = 'button'
+          button.textContent = text
+          button.setAttribute('aria-label', `${text}: ${row.nombre}`)
+          button.addEventListener('click', action)
+          wrap.append(button)
+        }
+        addAction('Editar', () => openForm(row))
+        if (row.estado !== 'activa') addAction('Reactivar', () => changeState(row, 'activa'))
+        if (row.estado !== 'bloqueada') addAction('Bloquear', () => changeState(row, 'bloqueada'))
+        if (row.estado !== 'archivada') addAction('Archivar', () => changeState(row, 'archivada'))
+        actions.append(wrap)
+        tr.append(actions)
+        tbody.append(tr)
+      }
+      list.append(table)
+    }
+
+    async function load() {
+      const { data, error } = await supabase.from('distritales').select('id,nombre,codigo,numero,email,estado').order('numero')
+      if (!content.isConnected || page !== 'sistema-educativo' || !list.isConnected) return false
+      if (error) {
+        list.replaceChildren()
+        message.classList.remove('success')
+        message.textContent = 'No se pudieron cargar las distritales. Inténtalo nuevamente.'
+        return false
+      }
+      message.textContent = ''
+      rows = data
+      showRows()
+      return true
+    }
+
+    function openForm(row = null) {
+      editing = row
+      form.reset()
+      formMessage.textContent = ''
+      content.querySelector('#dialog-title').textContent = row ? 'Editar distrital' : 'Nueva distrital'
+      if (row) for (const name of ['nombre', 'codigo', 'numero', 'email']) form.elements[name].value = row[name]
+      dialog.showModal()
+      form.elements.nombre.focus()
+    }
+
+    async function changeState(row, state) {
+      const verbs = { activa: 'reactivar', bloqueada: 'bloquear', archivada: 'archivar' }
+      if (!window.confirm(`¿Deseas ${verbs[state]} la distrital «${row.nombre}»?`)) return
+      const { data, error } = await supabase.from('distritales').update({ estado: state }).eq('id', row.id).select('id').maybeSingle()
+      if (error || !data) {
+        message.classList.remove('success')
+        message.textContent = 'No se pudo cambiar el estado. Comprueba tus permisos e inténtalo nuevamente.'
+        return
+      }
+      if (await load()) {
+        message.classList.add('success')
+        message.textContent = 'Estado actualizado correctamente.'
+      }
+    }
+
+    filter.addEventListener('change', showRows)
+    content.querySelector('#add-district').addEventListener('click', () => openForm())
+    dialog.querySelectorAll('.close-dialog').forEach((button) => button.addEventListener('click', () => dialog.close()))
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault()
+      const values = {
+        nombre: form.elements.nombre.value.trim(),
+        codigo: form.elements.codigo.value.trim(),
+        numero: Number(form.elements.numero.value),
+        email: form.elements.email.value.trim(),
+      }
+      if (!values.nombre || !values.codigo || !Number.isInteger(values.numero) || values.numero < 1 || values.numero > 2147483647) {
+        formMessage.textContent = 'Completa todos los campos correctamente.'
+        return
+      }
+      const button = form.querySelector('[type="submit"]')
+      button.disabled = true
+      formMessage.textContent = ''
+      try {
+        const query = editing
+          ? supabase.from('distritales').update(values).eq('id', editing.id)
+          : supabase.from('distritales').insert(values)
+        const { data, error } = await query.select('id').maybeSingle()
+        if (error || !data) {
+          formMessage.textContent = error?.code === '23505'
+            ? 'El código, número o correo ya pertenece a otra distrital.'
+            : 'No se pudo guardar la distrital. Revisa los datos y tus permisos.'
+          return
+        }
+        dialog.close()
+        if (await load()) {
+          message.classList.add('success')
+          message.textContent = editing ? 'Distrital actualizada correctamente.' : 'Distrital creada correctamente.'
+        }
+      } catch {
+        formMessage.textContent = 'No se pudo guardar la distrital. Inténtalo nuevamente.'
+      } finally {
+        button.disabled = false
+      }
+    })
+    await load()
+  }
+
+  supabase.rpc('bibliored_is_admin').then(({ data, error }) => {
+    if (!app.contains(content)) return
+    if (error) {
+      content.innerHTML = '<h1>Inicio</h1><p class="district-message" role="alert">No se pudieron verificar tus permisos. Recarga la página para volver a intentar.</p>'
+      return
+    }
+    isAdmin = data === true
+    app.querySelector('#role-label').textContent = isAdmin ? 'Administración' : ''
+    app.querySelector('[data-page="sistema-educativo"]').hidden = !isAdmin
+  })
 }

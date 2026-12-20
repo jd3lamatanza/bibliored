@@ -8,6 +8,7 @@
 
 * { box-sizing: border-box; }
 body { margin: 0; min-width: 320px; }
+[hidden] { display: none !important; }
 button, a { font: inherit; }
 button { cursor: pointer; }
 button:disabled { cursor: not-allowed; }
@@ -192,4 +193,62 @@ h1 { margin-bottom: 7px; color: #173e59; font-size: clamp(26px, 2.8vw, 33px); fo
 
 @media (prefers-reduced-motion: reduce) {
   .sidebar { transition: none; }
+}
+
+.module-heading { display: flex; justify-content: space-between; gap: 20px; margin-bottom: 30px; }
+.module-subtitle { margin: 8px 0 0; color: #7894a5; font-size: 13px; }
+.module-tabs { display: flex; border-bottom: 1px solid #d5e7f1; }
+.module-tab { padding: 14px 18px; border-bottom: 3px solid #1687c0; color: #126d9e; font-size: 13px; font-weight: 700; }
+.district-panel { margin-top: 20px; padding: 25px; border: 1px solid #e0edf5; border-radius: 14px; background: #fff; box-shadow: 0 5px 22px rgba(20, 74, 105, .04); }
+.district-heading { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.district-heading h2, .dialog-heading h2 { margin: 0 0 6px; color: #244b63; font-size: 19px; }
+.district-heading p, .dialog-description { margin: 0; color: #7894a5; font-size: 12px; line-height: 1.6; }
+.primary-button, .secondary-button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 11px 15px; border: 1px solid transparent; border-radius: 9px; font-size: 12px; font-weight: 700; transition: transform .2s, box-shadow .2s, background-color .2s; }
+.primary-button { background: #117eb8; color: white; }
+.primary-button:not(:disabled):hover { transform: translateY(-2px); background: #0c6c9f; box-shadow: 0 7px 15px rgba(17, 126, 184, .2); }
+.primary-button:disabled { opacity: .65; cursor: wait; }
+.secondary-button { border-color: #d7e8f1; background: white; color: #426c84; }
+.secondary-button:hover { background: #f0f8fc; }
+.district-toolbar { display: flex; align-items: center; gap: 10px; margin: 25px 0 12px; color: #64869a; font-size: 12px; font-weight: 600; }
+.district-toolbar select { padding: 8px 30px 8px 10px; border: 1px solid #d9eaf2; border-radius: 8px; background: white; color: #315d76; }
+.district-message { color: #a53d3d; font-size: 12px; line-height: 1.5; }
+.district-message.success { color: #247650; }
+.district-message:empty { display: none; }
+.empty-state { margin: 0; padding: 45px 10px; border-top: 1px solid #eaf2f6; color: #7894a5; font-size: 13px; text-align: center; }
+.district-table { width: 100%; border-collapse: collapse; text-align: left; }
+.district-table th { padding: 13px 10px; border-bottom: 1px solid #e6f0f5; color: #7794a5; font-size: 10px; letter-spacing: .3px; text-transform: uppercase; }
+.district-table td { padding: 14px 10px; border-bottom: 1px solid #edf4f8; color: #365b73; font-size: 12px; overflow-wrap: anywhere; }
+.status-badge { display: inline-flex; padding: 5px 8px; border-radius: 20px; font-size: 10px; font-weight: 700; }
+.status-activa { background: #e4f5ee; color: #247650; }
+.status-bloqueada { background: #fff2dd; color: #946311; }
+.status-archivada { background: #edf2f5; color: #617986; }
+.row-actions { display: flex; flex-wrap: wrap; gap: 5px; }
+.row-actions button { padding: 6px 7px; border: 0; border-radius: 6px; background: #eef7fc; color: #277ca7; font-size: 11px; transition: background-color .2s, transform .2s; }
+.row-actions button:hover { transform: translateY(-1px); background: #d8eef9; }
+#district-dialog { width: min(520px, calc(100% - 32px)); max-height: calc(100% - 32px); padding: 28px; border: 1px solid #d9eaf3; border-radius: 16px; box-shadow: 0 20px 70px rgba(0, 40, 75, .25); }
+#district-dialog::backdrop { background: rgba(5, 35, 57, .55); }
+.dialog-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 15px; }
+.dialog-heading .eyebrow { margin-bottom: 8px; }
+.close-dialog:not(.secondary-button) { width: 32px; height: 32px; border: 0; border-radius: 8px; background: #eef7fc; color: #3b7898; font-size: 22px; }
+.dialog-description { margin-top: 8px; }
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; margin-top: 22px; }
+.form-grid label { color: #426a80; font-size: 12px; font-weight: 700; }
+.form-grid input { width: 100%; height: 43px; margin-top: 8px; padding: 0 11px; border: 1px solid #d8e8f0; border-radius: 8px; background: #fbfdfe; color: #173c59; transition: border-color .2s, box-shadow .2s; }
+.form-grid input:focus { outline: none; border-color: #3a9ed1; box-shadow: 0 0 0 4px rgba(54, 159, 211, .13); }
+.full-field { grid-column: 1 / -1; }
+.dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 24px; }
+
+@media (max-width: 700px) {
+  .district-panel { padding: 18px; }
+  .district-heading { align-items: flex-start; flex-direction: column; }
+  .district-table, .district-table tbody, .district-table tr, .district-table td { display: block; }
+  .district-table thead { display: none; }
+  .district-table tr { padding: 12px 0; border-top: 1px solid #eaf2f6; }
+  .district-table td { display: flex; justify-content: space-between; gap: 15px; padding: 6px 0; border: 0; text-align: right; }
+  .district-table td::before { content: attr(data-label); color: #7894a5; font-size: 11px; font-weight: 700; text-align: left; }
+  .row-actions { justify-content: flex-end; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-item, .brand-mark, .icon-button, .primary-button, .secondary-button, .row-actions button, .form-grid input { transition: none; }
 }

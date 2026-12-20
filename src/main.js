@@ -145,7 +145,7 @@ if (!supabaseUrl || !publishableKey) {
   }
 
   function showDashboard() {
-    renderDashboard(async () => {
+    renderDashboard(supabase, async () => {
       const { error } = await supabase.auth.signOut({ scope: 'local' })
       if (error) {
         window.alert('No se pudo cerrar la sesión. Inténtalo nuevamente.')
