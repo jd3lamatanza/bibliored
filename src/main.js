@@ -30,23 +30,23 @@ if (!supabaseUrl || !publishableKey) {
       <div class="landing">
         <header class="landing-header">
           <a class="landing-brand" href="${import.meta.env.BASE_URL}" aria-label="BiblioRed inicio">
-            <span class="landing-logo" aria-hidden="true">⌁</span>
+            <span class="landing-logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5c2.8-1 5-.7 8 1.1v12c-3-1.8-5.2-2.1-8-1.1z"/><path d="M20 5.5c-2.8-1-5-.7-8 1.1v12c3-1.8 5.2-2.1 8-1.1z"/></svg></span>
             <span>Biblio<span>Red</span><small>BIBLIOTECAS ESCOLARES</small></span>
           </a>
-          <span class="landing-header-label">UNA RED PARA APRENDER JUNTOS</span>
+          <span class="landing-header-label">CON EL CORAZÓN MIRANDO AL SUR</span>
           <a class="landing-header-link" href="#acceso">Ingresar <span aria-hidden="true">↗</span></a>
         </header>
         <main class="landing-main">
           <section class="landing-copy" aria-labelledby="landing-title">
-            <div class="landing-eyebrow"><span></span> BIBLIOTECAS QUE CONECTAN</div>
-            <h1 id="landing-title">Una comunidad,<br>incontables <em>historias.</em></h1>
-            <p>BiblioRed conecta las bibliotecas escolares en un mismo lugar para que cada libro llegue más lejos.</p>
+            <div class="landing-eyebrow"><span></span> BIBLIOTECAS ESCOLARES EN RED</div>
+            <h1 id="landing-title">Con el corazón<br><em>mirando al sur.</em></h1>
+            <p>Un espacio para conectar bibliotecas, acompañar lectores y hacer que cada historia llegue más lejos.</p>
             <div class="landing-features">
               <div><span class="feature-icon">▤</span><strong>Organiza</strong><small>Tu biblioteca, en un solo lugar.</small></div>
               <div><span class="feature-icon">↗</span><strong>Conecta</strong><small>Escuelas y comunidades lectoras.</small></div>
               <div><span class="feature-icon">✳</span><strong>Inspira</strong><small>Más oportunidades para aprender.</small></div>
             </div>
-            <div class="landing-quote"><span>“</span><p>Cada libro es una puerta a un mundo nuevo.<small>CREZCAMOS JUNTOS A TRAVÉS DE LA LECTURA</small></p></div>
+            <div class="landing-quote"><span aria-hidden="true">✦</span><p>Una comunidad, incontables historias.<small>CRECEMOS JUNTOS A TRAVÉS DE LA LECTURA</small></p></div>
           </section>
           <section class="auth-card" id="acceso" aria-labelledby="auth-title">
             <div class="auth-card-icon" aria-hidden="true">✳</div>
@@ -58,27 +58,37 @@ if (!supabaseUrl || !publishableKey) {
                 <label for="username">Usuario</label>
                 <input id="username" name="username" type="text" autocomplete="username" placeholder="Tu nombre de usuario" required minlength="3" maxlength="32" />
                 <div class="password-label"><label for="password">Contraseña</label><button type="button" class="text-button" id="recover">¿Olvidaste tu contraseña?</button></div>
-                <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Tu contraseña" required maxlength="128" />
+                <div class="password-field"><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Tu contraseña" required maxlength="128" /><button class="password-toggle" type="button" data-target="password" aria-label="Mostrar contraseña" aria-pressed="false">Mostrar</button></div>
               ` : mode === 'recovery' ? `
                 <label for="email">Correo de recuperación</label>
                 <input id="email" name="email" type="email" autocomplete="email" placeholder="tu@correo.com" required maxlength="254" />
               ` : `
                 <label for="password">Nueva contraseña</label>
-                <input id="password" name="password" type="password" autocomplete="new-password" placeholder="Mínimo 12 caracteres" required minlength="12" maxlength="128" />
+                <div class="password-field"><input id="password" name="password" type="password" autocomplete="new-password" placeholder="Mínimo 12 caracteres" required minlength="12" maxlength="128" /><button class="password-toggle" type="button" data-target="password" aria-label="Mostrar nueva contraseña" aria-pressed="false">Mostrar</button></div>
                 <label for="confirm-password">Confirmar contraseña</label>
-                <input id="confirm-password" type="password" autocomplete="new-password" placeholder="Repite tu contraseña" required minlength="12" maxlength="128" />
+                <div class="password-field"><input id="confirm-password" type="password" autocomplete="new-password" placeholder="Repite tu contraseña" required minlength="12" maxlength="128" /><button class="password-toggle" type="button" data-target="confirm-password" aria-label="Mostrar confirmación de contraseña" aria-pressed="false">Mostrar</button></div>
               `}
               <p id="form-message" class="form-message" role="status" aria-live="polite" hidden></p>
-              <button class="auth-submit" type="submit">${mode === 'login' ? 'Ingresar a BiblioRed' : mode === 'recovery' ? 'Enviar enlace' : 'Guardar contraseña'} <span aria-hidden="true">→</span></button>
+              <button class="auth-submit" type="submit"><span>${mode === 'login' ? 'Ingresar a BiblioRed' : mode === 'recovery' ? 'Enviar enlace' : 'Guardar contraseña'}</span><span class="submit-icon" aria-hidden="true">→</span></button>
             </form>
             ${mode !== 'login' ? '<button class="back-button" type="button" id="back-login">← Volver al inicio de sesión</button>' : '<p class="auth-help">¿Necesitas una cuenta? <strong>Contacta a tu administrador.</strong></p>'}
             <div class="auth-security"><span aria-hidden="true">◇</span> Un espacio creado para nuestra comunidad educativa</div>
           </section>
         </main>
-        <footer class="landing-footer"><span>© BiblioRed · Bibliotecas que conectan</span><span>Un proyecto para crecer juntos <span aria-hidden="true">♥</span></span></footer>
+        <footer class="landing-footer"><span>© BiblioRed · Bibliotecas que conectan</span><span>Con el corazón mirando al sur <span aria-hidden="true">♥</span></span></footer>
       </div>
     `
     document.querySelector('#recover')?.addEventListener('click', () => renderAuth('recovery'))
+    document.querySelectorAll('.password-toggle').forEach((toggle) => {
+      toggle.addEventListener('click', () => {
+        const input = document.getElementById(toggle.dataset.target)
+        const visible = input.type === 'password'
+        input.type = visible ? 'text' : 'password'
+        toggle.setAttribute('aria-pressed', String(visible))
+        toggle.setAttribute('aria-label', toggle.getAttribute('aria-label').replace(visible ? 'Mostrar' : 'Ocultar', visible ? 'Ocultar' : 'Mostrar'))
+        toggle.textContent = visible ? 'Ocultar' : 'Mostrar'
+      })
+    })
     document.querySelector('#back-login')?.addEventListener('click', async () => {
       if (recovering) {
         const { error } = await supabase.auth.signOut({ scope: 'local' })
@@ -94,6 +104,7 @@ if (!supabaseUrl || !publishableKey) {
       event.preventDefault()
       const button = event.currentTarget.querySelector('button[type="submit"]')
       button.disabled = true
+      button.setAttribute('aria-busy', 'true')
       try {
         if (mode === 'recovery') {
           const email = document.querySelector('#email').value.trim()
@@ -128,6 +139,7 @@ if (!supabaseUrl || !publishableKey) {
         showMessage('No se pudo completar la solicitud. Inténtalo nuevamente.')
       } finally {
         button.disabled = false
+        button.removeAttribute('aria-busy')
       }
     })
   }

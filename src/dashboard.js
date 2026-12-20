@@ -52,7 +52,7 @@ document.querySelector('#app').innerHTML = `
         <div class="sidebar-note">
           <span class="note-icon">${icon('spark')}</span>
           <strong>Una red que conecta</strong>
-          <p>Más historias, más oportunidades para aprender.</p>
+          <p>Con el corazón mirando al sur.</p>
         </div>
         <div class="sidebar-footer"><span class="status-dot"></span> Construyendo comunidad</div>
       </div>
@@ -78,14 +78,14 @@ document.querySelector('#app').innerHTML = `
           <div>
             <div class="eyebrow"><span></span> TU ESPACIO DE GESTIÓN</div>
             <h1>Hola, ¡bienvenido/a! <span class="wave" aria-hidden="true">✦</span></h1>
-            <p class="intro">Cada libro abre una nueva posibilidad.</p>
+            <p class="intro">Con el corazón mirando al sur.</p>
           </div>
           <div class="date-chip">${icon('calendar')} <span>Tu biblioteca, conectada</span></div>
         </div>
 
         <section class="hero" aria-labelledby="hero-title">
           <div class="hero-content">
-            <div class="hero-label">${icon('spark')} <span>JUNTOS POR LA LECTURA</span></div>
+            <div class="hero-label">${icon('spark')} <span>UNA RED QUE NOS UNE</span></div>
             <h2 id="hero-title">Grandes historias<br>comienzan aquí.</h2>
             <p>Un espacio para conectar bibliotecas, acompañar lectores y hacer crecer nuestra comunidad.</p>
             <span class="hero-caption">Bienvenido/a a BiblioRed ${icon('arrow')}</span>
@@ -131,7 +131,7 @@ document.querySelector('#app').innerHTML = `
             <div class="inspiration-bottom"><span>HECHO PARA APRENDER</span>${icon('spark')}</div>
           </section>
         </div>
-        <footer class="footer"><span>© BiblioRed · Bibliotecas que conectan</span><span>Un proyecto para crecer juntos <span class="footer-heart">♥</span></span></footer>
+        <footer class="footer"><span>© BiblioRed · Bibliotecas que conectan</span><span>Con el corazón mirando al sur <span class="footer-heart">♥</span></span></footer>
       </main>
     </div>
   </div>

@@ -2,6 +2,8 @@
 
 Prototipo para la gestión de bibliotecas escolares. Incluye acceso con usuario y contraseña mediante Supabase Auth y recuperación por correo. Los datos del panel son ejemplos; los módulos, la autorización territorial y las notificaciones todavía no están implementados.
 
+La identidad visual utiliza una paleta inspirada en las islas Malvinas y el lema «Con el corazón mirando al sur». La portada adapta la imagen de fondo a la pantalla y respeta la preferencia del dispositivo de reducir movimiento.
+
 ## Desarrollo
 
 Requiere Node.js 24 y npm.
