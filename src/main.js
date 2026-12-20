@@ -1,153 +1,150 @@
-import './style.css'
+import { createClient } from '@supabase/supabase-js'
+import { renderDashboard } from './dashboard.js'
+import './login.css'
 
-const icons = {
-  logo: '<path d="M4 5.5c2.8-1 5-.7 8 1.1v12c-3-1.8-5.2-2.1-8-1.1z"/><path d="M20 5.5c-2.8-1-5-.7-8 1.1v12c3-1.8 5.2-2.1 8-1.1z"/><path d="M8 9v4M16 9v4"/>',
-  grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
-  book: '<path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H19M8 7h7"/>',
-  exchange: '<path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4-4-4 4 4 4"/>',
-  school: '<path d="m3 10 9-6 9 6v10H3z"/><path d="M9 20v-6h6v6M12 7v2"/>',
-  users: '<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 4.5V20"/>',
-  chart: '<path d="M4 20h16M6 17v-5M12 17V5M18 17V9"/>',
-  bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-2 7-2 9h16c0-2-2-2-2-9M10 20h4"/>',
-  arrow: '<path d="M5 12h14m-5-5 5 5-5 5"/>',
-  up: '<path d="m5 15 5-5 3 3 6-6M15 7h4v4"/>',
-  calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
-  menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
-  spark: '<path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.7 2.3L22 19l-2.3.7L19 22l-.7-2.3L16 19l2.3-.7z"/>',
-}
+const app = document.querySelector('#app')
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
+const publishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
+let recovering = new URLSearchParams(location.hash.slice(1)).get('type') === 'recovery'
 
-const icon = (name, className = '') => `<svg class="${className}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name]}</svg>`
+if (!supabaseUrl || !publishableKey) {
+  app.innerHTML = '<main class="config-error"><h1>BiblioRed</h1><p>No se pudo cargar la configuración de acceso. Contacta al administrador.</p></main>'
+} else {
+  const supabase = createClient(supabaseUrl, publishableKey)
 
-const nav = [
-  ['grid', 'Inicio'],
-  ['book', 'Catálogo'],
-  ['exchange', 'Préstamos'],
-  ['school', 'Escuelas'],
-  ['users', 'Usuarios'],
-  ['chart', 'Informes'],
-]
-
-const stats = [
-  ['book', 'Libros registrados', '2.480', 'Ejemplares en catálogo', 'mint'],
-  ['exchange', 'Préstamos activos', '186', 'En circulación', 'blue'],
-  ['school', 'Escuelas', '24', 'Bibliotecas participantes', 'peach'],
-  ['users', 'Lectores', '1.204', 'Estudiantes registrados', 'purple'],
-]
-
-document.querySelector('#app').innerHTML = `
-  <div class="app-shell">
-    <aside class="sidebar" id="sidebar" aria-label="Navegación principal">
-      <a class="brand" href="#inicio" aria-label="BiblioRed, inicio">
-        <span class="brand-mark">${icon('logo')}</span>
-        <span class="brand-name">Biblio<span>Red</span><small>BIBLIOTECAS ESCOLARES</small></span>
-      </a>
-      <div class="nav-label">ESPACIO DE TRABAJO</div>
-      <nav class="navigation" aria-label="Módulos">
-        ${nav.map(([symbol, label], index) => index === 0
-          ? `<a class="nav-item active" href="#inicio" aria-current="page">${icon(symbol)}<span>${label}</span></a>`
-          : `<button class="nav-item" type="button" disabled title="Disponible próximamente">${icon(symbol)}<span>${label}</span></button>`).join('')}
-      </nav>
-      <div class="sidebar-bottom">
-        <div class="sidebar-note">
-          <span class="note-icon">${icon('spark')}</span>
-          <strong>Una red que conecta</strong>
-          <p>Más historias, más oportunidades para aprender.</p>
-        </div>
-        <div class="sidebar-footer"><span class="status-dot"></span> Construyendo comunidad</div>
-      </div>
-    </aside>
-
-    <div class="main-shell">
-      <header class="topbar">
-        <div class="topbar-left">
-          <button class="menu-button icon-button" type="button" aria-label="Abrir menú" aria-controls="sidebar" aria-expanded="false">${icon('menu')}</button>
-          <span class="breadcrumb"><span>Espacio de trabajo</span><span class="breadcrumb-divider">/</span><strong>Inicio</strong></span>
-        </div>
-        <div class="topbar-right">
-          <span class="demo-pill"><span></span> Vista de ejemplo</span>
-          <button class="icon-button notification-button" type="button" disabled aria-label="Notificaciones no disponibles">${icon('bell')}</button>
-          <span class="topbar-separator"></span>
-          <div class="profile"><span class="avatar">BR</span><span class="profile-text"><strong>Bienvenido/a</strong><small>Panel de ejemplo</small></span></div>
-        </div>
-      </header>
-
-      <main id="inicio" class="content">
-        <div class="welcome-row">
-          <div>
-            <div class="eyebrow"><span></span> TU ESPACIO DE GESTIÓN</div>
-            <h1>Hola, ¡bienvenido/a! <span class="wave" aria-hidden="true">✦</span></h1>
-            <p class="intro">Cada libro abre una nueva posibilidad.</p>
-          </div>
-          <div class="date-chip">${icon('calendar')} <span>Tu biblioteca, conectada</span></div>
-        </div>
-
-        <section class="hero" aria-labelledby="hero-title">
-          <div class="hero-content">
-            <div class="hero-label">${icon('spark')} <span>JUNTOS POR LA LECTURA</span></div>
-            <h2 id="hero-title">Grandes historias<br>comienzan aquí.</h2>
-            <p>Un espacio para conectar bibliotecas, acompañar lectores y hacer crecer nuestra comunidad.</p>
-            <span class="hero-caption">Bienvenido/a a BiblioRed ${icon('arrow')}</span>
-          </div>
-          <div class="hero-art" aria-hidden="true">
-            <span class="art-sun"></span><span class="art-star star-one">✳</span><span class="art-star star-two">✦</span>
-            <div class="art-circle"></div>
-            <div class="book-stack stack-one"><span></span><span></span><span></span></div>
-            <div class="book-stack stack-two"><span></span><span></span><span></span></div>
-            <div class="art-book"><span></span><span></span></div>
-            <div class="art-plant"><span></span><span></span><span></span><i></i></div>
-          </div>
-        </section>
-
-        <section class="overview" aria-labelledby="overview-title">
-          <div class="section-heading">
-            <div><h2 id="overview-title">Un vistazo a la red</h2><p>Un resumen de lo que sucede en tus bibliotecas.</p></div>
-            <span class="example-label">DATOS DE EJEMPLO</span>
-          </div>
-          <div class="stats-grid">
-            ${stats.map(([symbol, label, value, caption, color]) => `
-              <article class="stat-card">
-                <div class="stat-top"><span class="stat-icon ${color}">${icon(symbol)}</span><span class="stat-arrow">${icon('up')}</span></div>
-                <p class="stat-label">${label}</p><strong class="stat-value">${value}</strong><p class="stat-caption">${caption}</p>
-              </article>`).join('')}
-          </div>
-        </section>
-
-        <div class="lower-grid">
-          <section class="panel activity-panel" aria-labelledby="activity-title">
-            <div class="panel-heading"><div><h2 id="activity-title">Actividad reciente</h2><p>Las últimas novedades de la comunidad.</p></div><span class="small-tag">EJEMPLO</span></div>
-            <div class="activity-list">
-              <div class="activity"><span class="activity-icon mint">${icon('exchange')}</span><div><strong>Nuevo préstamo registrado</strong><p>Escuela Primaria N.º 12 <span>·</span> Hace 2 horas</p></div><span class="activity-badge">Préstamo</span></div>
-              <div class="activity"><span class="activity-icon peach">${icon('book')}</span><div><strong>Se agregó un libro al catálogo</strong><p>Escuela Primaria N.º 8 <span>·</span> Hace 4 horas</p></div><span class="activity-badge">Catálogo</span></div>
-              <div class="activity"><span class="activity-icon blue">${icon('users')}</span><div><strong>Un nuevo lector se sumó</strong><p>Escuela Primaria N.º 15 <span>·</span> Ayer</p></div><span class="activity-badge">Lectores</span></div>
-            </div>
-          </section>
-          <section class="panel inspiration-panel" aria-labelledby="inspiration-title">
-            <div class="quote-icon">“</div>
-            <span class="inspiration-label">PARA RECORDAR</span>
-            <h2 id="inspiration-title">Cada página es una puerta a algo nuevo.</h2>
-            <p>Sigamos construyendo espacios donde las historias encuentren lectores.</p>
-            <div class="inspiration-bottom"><span>HECHO PARA APRENDER</span>${icon('spark')}</div>
-          </section>
-        </div>
-        <footer class="footer"><span>© BiblioRed · Bibliotecas que conectan</span><span>Un proyecto para crecer juntos <span class="footer-heart">♥</span></span></footer>
-      </main>
-    </div>
-  </div>
-`
-
-const menuButton = document.querySelector('.menu-button')
-const sidebar = document.querySelector('.sidebar')
-
-menuButton.addEventListener('click', () => {
-  const isOpen = sidebar.classList.toggle('is-open')
-  menuButton.setAttribute('aria-expanded', String(isOpen))
-  menuButton.setAttribute('aria-label', isOpen ? 'Cerrar menú' : 'Abrir menú')
-})
-
-sidebar.addEventListener('click', (event) => {
-  if (event.target.closest('a')) {
-    sidebar.classList.remove('is-open')
-    menuButton.setAttribute('aria-expanded', 'false')
-    menuButton.setAttribute('aria-label', 'Abrir menú')
+  function showMessage(message, type = 'error') {
+    const element = document.querySelector('#form-message')
+    element.textContent = message
+    element.className = `form-message ${type}`
+    element.hidden = false
   }
-})
+
+  function renderAuth(mode = 'login') {
+    const title = mode === 'login' ? 'Te damos la bienvenida' : mode === 'recovery' ? 'Recuperar acceso' : 'Crea una nueva contraseña'
+    const description = mode === 'login'
+      ? 'Ingresa tus datos para acceder a tu espacio de trabajo.'
+      : mode === 'recovery'
+        ? 'Te enviaremos un enlace al correo asociado a tu cuenta.'
+        : 'Elige una contraseña segura para tu cuenta.'
+    app.innerHTML = `
+      <div class="landing">
+        <header class="landing-header">
+          <a class="landing-brand" href="${import.meta.env.BASE_URL}" aria-label="BiblioRed inicio">
+            <span class="landing-logo" aria-hidden="true">⌁</span>
+            <span>Biblio<span>Red</span><small>BIBLIOTECAS ESCOLARES</small></span>
+          </a>
+          <span class="landing-header-label">UNA RED PARA APRENDER JUNTOS</span>
+          <a class="landing-header-link" href="#acceso">Ingresar <span aria-hidden="true">↗</span></a>
+        </header>
+        <main class="landing-main">
+          <section class="landing-copy" aria-labelledby="landing-title">
+            <div class="landing-eyebrow"><span></span> BIBLIOTECAS QUE CONECTAN</div>
+            <h1 id="landing-title">Una comunidad,<br>incontables <em>historias.</em></h1>
+            <p>BiblioRed conecta las bibliotecas escolares en un mismo lugar para que cada libro llegue más lejos.</p>
+            <div class="landing-features">
+              <div><span class="feature-icon">▤</span><strong>Organiza</strong><small>Tu biblioteca, en un solo lugar.</small></div>
+              <div><span class="feature-icon">↗</span><strong>Conecta</strong><small>Escuelas y comunidades lectoras.</small></div>
+              <div><span class="feature-icon">✳</span><strong>Inspira</strong><small>Más oportunidades para aprender.</small></div>
+            </div>
+            <div class="landing-quote"><span>“</span><p>Cada libro es una puerta a un mundo nuevo.<small>CREZCAMOS JUNTOS A TRAVÉS DE LA LECTURA</small></p></div>
+          </section>
+          <section class="auth-card" id="acceso" aria-labelledby="auth-title">
+            <div class="auth-card-icon" aria-hidden="true">✳</div>
+            <div class="auth-eyebrow">TU ESPACIO DE GESTIÓN</div>
+            <h2 id="auth-title">${title}</h2>
+            <p class="auth-description">${description}</p>
+            <form id="auth-form">
+              ${mode === 'login' ? `
+                <label for="username">Usuario</label>
+                <input id="username" name="username" type="text" autocomplete="username" placeholder="Tu nombre de usuario" required minlength="3" maxlength="32" />
+                <div class="password-label"><label for="password">Contraseña</label><button type="button" class="text-button" id="recover">¿Olvidaste tu contraseña?</button></div>
+                <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Tu contraseña" required maxlength="128" />
+              ` : mode === 'recovery' ? `
+                <label for="email">Correo de recuperación</label>
+                <input id="email" name="email" type="email" autocomplete="email" placeholder="tu@correo.com" required maxlength="254" />
+              ` : `
+                <label for="password">Nueva contraseña</label>
+                <input id="password" name="password" type="password" autocomplete="new-password" placeholder="Mínimo 12 caracteres" required minlength="12" maxlength="128" />
+                <label for="confirm-password">Confirmar contraseña</label>
+                <input id="confirm-password" type="password" autocomplete="new-password" placeholder="Repite tu contraseña" required minlength="12" maxlength="128" />
+              `}
+              <p id="form-message" class="form-message" role="status" aria-live="polite" hidden></p>
+              <button class="auth-submit" type="submit">${mode === 'login' ? 'Ingresar a BiblioRed' : mode === 'recovery' ? 'Enviar enlace' : 'Guardar contraseña'} <span aria-hidden="true">→</span></button>
+            </form>
+            ${mode !== 'login' ? '<button class="back-button" type="button" id="back-login">← Volver al inicio de sesión</button>' : '<p class="auth-help">¿Necesitas una cuenta? <strong>Contacta a tu administrador.</strong></p>'}
+            <div class="auth-security"><span aria-hidden="true">◇</span> Un espacio creado para nuestra comunidad educativa</div>
+          </section>
+        </main>
+        <footer class="landing-footer"><span>© BiblioRed · Bibliotecas que conectan</span><span>Un proyecto para crecer juntos <span aria-hidden="true">♥</span></span></footer>
+      </div>
+    `
+    document.querySelector('#recover')?.addEventListener('click', () => renderAuth('recovery'))
+    document.querySelector('#back-login')?.addEventListener('click', async () => {
+      if (recovering) {
+        const { error } = await supabase.auth.signOut({ scope: 'local' })
+        if (error) {
+          showMessage('No se pudo cerrar la sesión. Inténtalo nuevamente.')
+          return
+        }
+        recovering = false
+      }
+      renderAuth()
+    })
+    document.querySelector('#auth-form').addEventListener('submit', async (event) => {
+      event.preventDefault()
+      const button = event.currentTarget.querySelector('button[type="submit"]')
+      button.disabled = true
+      try {
+        if (mode === 'recovery') {
+          const email = document.querySelector('#email').value.trim()
+          const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${location.origin}${import.meta.env.BASE_URL}` })
+          if (error) throw error
+          showMessage('Si el correo está asociado a una cuenta, recibirás un enlace de recuperación.', 'success')
+        } else if (mode === 'password') {
+          const password = document.querySelector('#password').value
+          if (password !== document.querySelector('#confirm-password').value) {
+            showMessage('Las contraseñas no coinciden.')
+            return
+          }
+          const { error } = await supabase.auth.updateUser({ password })
+          if (error) throw error
+          recovering = false
+          const { error: signOutError } = await supabase.auth.signOut({ scope: 'local' })
+          if (signOutError) throw signOutError
+          renderAuth()
+          showMessage('Contraseña actualizada. Ya puedes iniciar sesión.', 'success')
+        } else {
+          const username = document.querySelector('#username').value.trim().toLowerCase()
+          const password = document.querySelector('#password').value
+          const { data, error } = await supabase.functions.invoke('login', { body: { username, password } })
+          if (error || !data?.access_token || !data?.refresh_token) {
+            showMessage('No se pudo iniciar sesión. Revisa tus datos o inténtalo más tarde.')
+            return
+          }
+          const { error: sessionError } = await supabase.auth.setSession(data)
+          if (sessionError) throw sessionError
+        }
+      } catch {
+        showMessage('No se pudo completar la solicitud. Inténtalo nuevamente.')
+      } finally {
+        button.disabled = false
+      }
+    })
+  }
+
+  function showDashboard() {
+    renderDashboard(async () => {
+      const { error } = await supabase.auth.signOut({ scope: 'local' })
+      if (error) {
+        window.alert('No se pudo cerrar la sesión. Inténtalo nuevamente.')
+      }
+    })
+  }
+
+  supabase.auth.onAuthStateChange((event, session) => {
+    if (event === 'PASSWORD_RECOVERY') recovering = true
+    if (recovering && session) renderAuth('password')
+    else if (session) showDashboard()
+    else renderAuth()
+  })
+}

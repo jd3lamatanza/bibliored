@@ -1,6 +1,6 @@
 # BiblioRed
 
-Prototipo del panel de inicio para la gestión de bibliotecas escolares. Todos los datos son ejemplos; los módulos, el acceso de usuarios y las notificaciones todavía no están implementados.
+Prototipo para la gestión de bibliotecas escolares. Incluye acceso con usuario y contraseña mediante Supabase Auth y recuperación por correo. Los datos del panel son ejemplos; los módulos, la autorización territorial y las notificaciones todavía no están implementados.
 
 ## Desarrollo
 
@@ -11,6 +11,8 @@ npm ci
 npm run dev
 ```
 
+Configura `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` en `.env.local`. Estas variables son públicas y se incluyen en el código del navegador; nunca pongas ahí claves privilegiadas. La contraseña administrativa inicial se guarda únicamente en `.local/`, que está excluido de Git.
+
 Para comprobar la versión de producción:
 
 ```sh
@@ -18,10 +20,14 @@ npm run build
 npm run preview
 ```
 
-La aplicación se publica bajo `/bibliored/` en GitHub Pages. El flujo de `.github/workflows/deploy.yml` compila y despliega los cambios enviados a `main`; la fuente de publicación de Pages debe ser **GitHub Actions**.
+La aplicación se publica bajo `/bibliored/` en GitHub Pages. El flujo de `.github/workflows/deploy.yml` compila y despliega los cambios enviados a `main`; la fuente de publicación de Pages debe ser **GitHub Actions**. Las dos variables públicas de Vite deben configurarse como variables del repositorio en GitHub Actions.
 
 La identidad y el asistente de credenciales de Git se configuran localmente en `.git/config`, sin modificar la configuración global. La autenticación se realiza mediante GitHub CLI; no se guardan tokens en el repositorio. Los archivos `.env` se excluyen de Git.
 
 ## Seguridad y alcance
 
-Este prototipo no tiene autenticación, permisos, base de datos ni datos reales. El código publicado en GitHub Pages es público: nunca se deben colocar secretos en el cliente. La futura integración con Supabase deberá aplicar autorización y aislamiento de datos en el servidor mediante políticas de acceso, además de configurar autenticación y permisos antes de usar información real.
+El registro público está deshabilitado. La función `login` resuelve el usuario en el servidor y no expone el correo de recuperación; Supabase Auth valida la contraseña. Las tablas de perfiles y límites de intentos están en un esquema privado, y la función SQL solo puede ejecutarse con el rol de servicio. El proveedor de Supabase también aplica sus propios límites; las solicitudes a Auth desde la función comparten su dirección de salida.
+
+El acceso a la página no sustituye la autorización del servidor. Antes de incorporar datos reales o módulos se deben definir los alcances territoriales y aplicar políticas RLS específicas. El código publicado es público: nunca se deben colocar contraseñas ni claves privilegiadas en el cliente.
+
+Las migraciones están en `supabase/migrations/` y la función de acceso en `supabase/functions/login/`. El envío de correos depende de la configuración de correo de Supabase; para producción configura un proveedor SMTP propio y comprueba la entrega de recuperación.
