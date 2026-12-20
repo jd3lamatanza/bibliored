@@ -71,32 +71,37 @@ export function renderDashboard(supabase, onSignOut) {
     if (next === 'inicio') {
       content.innerHTML = '<h1>Inicio</h1>'
     } else {
-      renderDistricts()
+      renderSystem('regiones')
     }
   }
 
-  async function renderDistricts() {
+  async function renderSystem(kind) {
+    const regionView = kind === 'regiones'
+    const singular = regionView ? 'región' : 'distrital'
+    const plural = regionView ? 'regiones' : 'distritales'
+    const title = regionView ? 'Regiones' : 'Distritales'
     content.innerHTML = `
       <div class="module-heading"><div><div class="eyebrow"><span></span> ADMINISTRACIÓN</div><h1>Sistema Educativo</h1><p class="module-subtitle">Organiza la estructura del sistema educativo.</p></div></div>
-      <div class="module-tabs"><span class="module-tab" aria-current="page">Distritales</span></div>
+      <nav class="module-tabs" aria-label="Sistema Educativo"><button class="module-tab ${regionView ? 'active' : ''}" type="button" data-section="regiones" ${regionView ? 'aria-current="page"' : ''}>Regiones</button><button class="module-tab ${!regionView ? 'active' : ''}" type="button" data-section="distritales" ${!regionView ? 'aria-current="page"' : ''}>Distritales</button></nav>
       <section class="district-panel" aria-labelledby="district-title">
-        <div class="district-heading"><div><h2 id="district-title">Distritales</h2><p>Administra las distritales y su estado.</p></div><button class="primary-button" id="add-district" type="button"><span aria-hidden="true">＋</span> Nueva distrital</button></div>
+        <div class="district-heading"><div><h2 id="district-title">${title}</h2><p>Administra las ${plural} y su estado.</p></div><button class="primary-button" id="add-district" type="button" disabled><span aria-hidden="true">＋</span> Nueva ${singular}</button></div>
         <div class="district-toolbar"><label for="status-filter">Estado</label><select id="status-filter"><option value="todas">Todas</option><option value="activa">Activas</option><option value="bloqueada">Bloqueadas</option><option value="archivada">Archivadas</option></select></div>
         <p id="district-message" class="district-message" role="status" aria-live="polite"></p>
-        <div id="district-list" aria-live="polite"><p class="empty-state">Cargando distritales…</p></div>
+        <div id="district-list" aria-live="polite"><p class="empty-state">Cargando ${plural}…</p></div>
       </section>
       <dialog id="district-dialog" aria-labelledby="dialog-title">
         <form id="district-form">
-          <div class="dialog-heading"><div><div class="eyebrow"><span></span> SISTEMA EDUCATIVO</div><h2 id="dialog-title">Nueva distrital</h2></div><button class="close-dialog" type="button" aria-label="Cerrar">×</button></div>
-          <p class="dialog-description">Completa los datos de la distrital. Todos los campos son obligatorios.</p>
+          <div class="dialog-heading"><div><div class="eyebrow"><span></span> SISTEMA EDUCATIVO</div><h2 id="dialog-title">Nueva ${singular}</h2></div><button class="close-dialog" type="button" aria-label="Cerrar">×</button></div>
+          <p class="dialog-description">Completa los datos de la ${singular}. Todos los campos son obligatorios.</p>
           <div class="form-grid">
+            ${regionView ? '' : '<div class="full-field"><label for="region-id">Región</label><select id="region-id" name="region_id" required></select></div>'}
             <label class="full-field">Nombre<input name="nombre" required maxlength="150" autocomplete="off"></label>
             <label>Código<input name="codigo" required maxlength="50" autocomplete="off"></label>
             <label>Número<input name="numero" type="number" required min="1" max="2147483647" step="1"></label>
             <label class="full-field">Correo electrónico<input name="email" type="email" required maxlength="254" autocomplete="off"></label>
           </div>
           <p id="district-form-message" class="district-message" role="alert"></p>
-          <div class="dialog-actions"><button class="secondary-button close-dialog" type="button">Cancelar</button><button class="primary-button" type="submit">Guardar distrital</button></div>
+          <div class="dialog-actions"><button class="secondary-button close-dialog" type="button">Cancelar</button><button class="primary-button" type="submit">Guardar ${singular}</button></div>
         </form>
       </dialog>`
     const list = content.querySelector('#district-list')
@@ -105,7 +110,9 @@ export function renderDashboard(supabase, onSignOut) {
     const dialog = content.querySelector('#district-dialog')
     const form = content.querySelector('#district-form')
     const formMessage = content.querySelector('#district-form-message')
+    const addButton = content.querySelector('#add-district')
     let rows = []
+    let regions = []
     let editing = null
 
     function showRows() {
@@ -114,17 +121,19 @@ export function renderDashboard(supabase, onSignOut) {
       if (!visible.length) {
         const empty = document.createElement('p')
         empty.className = 'empty-state'
-        empty.textContent = rows.length ? 'No hay distritales en este estado.' : 'Todavía no hay distritales. Crea la primera para comenzar.'
+        empty.textContent = rows.length ? `No hay ${plural} en este estado.` : `Todavía no hay ${plural}. Crea la primera para comenzar.`
         list.append(empty)
         return
       }
       const table = document.createElement('table')
       table.className = 'district-table'
-      table.innerHTML = '<thead><tr><th>Nombre</th><th>Código</th><th>Número</th><th>Correo electrónico</th><th>Estado</th><th>Acciones</th></tr></thead><tbody></tbody>'
+      table.innerHTML = `<thead><tr>${regionView ? '' : '<th>Región</th>'}<th>Nombre</th><th>Código</th><th>Número</th><th>Correo electrónico</th><th>Estado</th><th>Acciones</th></tr></thead><tbody></tbody>`
       const tbody = table.querySelector('tbody')
       for (const row of visible) {
         const tr = document.createElement('tr')
-        for (const [label, value] of [['Nombre', row.nombre], ['Código', row.codigo], ['Número', String(row.numero)], ['Correo', row.email]]) {
+        const fields = [['Nombre', row.nombre], ['Código', row.codigo], ['Número', String(row.numero)], ['Correo', row.email]]
+        if (!regionView) fields.unshift(['Región', regions.find((region) => region.id === row.region_id)?.nombre ?? 'Región no disponible'])
+        for (const [label, value] of fields) {
           const td = document.createElement('td')
           td.dataset.label = label
           td.textContent = value
@@ -161,16 +170,22 @@ export function renderDashboard(supabase, onSignOut) {
     }
 
     async function load() {
-      const { data, error } = await supabase.from('distritales').select('id,nombre,codigo,numero,email,estado').order('numero')
+      const results = await Promise.all([
+        supabase.from(kind).select(`id,nombre,codigo,numero,email,estado${regionView ? '' : ',region_id'}`).order('numero'),
+        ...(regionView ? [] : [supabase.from('regiones').select('id,nombre,estado').order('numero')]),
+      ])
       if (!content.isConnected || page !== 'sistema-educativo' || !list.isConnected) return false
-      if (error) {
+      if (results.some(({ error }) => error)) {
         list.replaceChildren()
         message.classList.remove('success')
-        message.textContent = 'No se pudieron cargar las distritales. Inténtalo nuevamente.'
+        message.textContent = `No se pudieron cargar las ${plural}. Inténtalo nuevamente.`
         return false
       }
       message.textContent = ''
-      rows = data
+      rows = results[0].data
+      regions = regionView ? [] : results[1].data
+      addButton.disabled = !regionView && !regions.some((region) => region.estado === 'activa')
+      if (addButton.disabled) message.textContent = 'Crea o reactiva una región para poder agregar distritales.'
       showRows()
       return true
     }
@@ -179,7 +194,17 @@ export function renderDashboard(supabase, onSignOut) {
       editing = row
       form.reset()
       formMessage.textContent = ''
-      content.querySelector('#dialog-title').textContent = row ? 'Editar distrital' : 'Nueva distrital'
+      content.querySelector('#dialog-title').textContent = row ? `Editar ${singular}` : `Nueva ${singular}`
+      if (!regionView) {
+        const select = form.elements.region_id
+        select.replaceChildren(new Option('Selecciona una región', ''))
+        for (const region of regions) {
+          if (region.estado === 'activa' || region.id === row?.region_id) {
+            select.add(new Option(`${region.nombre}${region.estado !== 'activa' ? ` (${region.estado})` : ''}`, region.id))
+          }
+        }
+        if (row) select.value = row.region_id
+      }
       if (row) for (const name of ['nombre', 'codigo', 'numero', 'email']) form.elements[name].value = row[name]
       dialog.showModal()
       form.elements.nombre.focus()
@@ -187,8 +212,8 @@ export function renderDashboard(supabase, onSignOut) {
 
     async function changeState(row, state) {
       const verbs = { activa: 'reactivar', bloqueada: 'bloquear', archivada: 'archivar' }
-      if (!window.confirm(`¿Deseas ${verbs[state]} la distrital «${row.nombre}»?`)) return
-      const { data, error } = await supabase.from('distritales').update({ estado: state }).eq('id', row.id).select('id').maybeSingle()
+      if (!window.confirm(`¿Deseas ${verbs[state]} la ${singular} «${row.nombre}»?`)) return
+      const { data, error } = await supabase.from(kind).update({ estado: state }).eq('id', row.id).select('id').maybeSingle()
       if (error || !data) {
         message.classList.remove('success')
         message.textContent = 'No se pudo cambiar el estado. Comprueba tus permisos e inténtalo nuevamente.'
@@ -201,7 +226,8 @@ export function renderDashboard(supabase, onSignOut) {
     }
 
     filter.addEventListener('change', showRows)
-    content.querySelector('#add-district').addEventListener('click', () => openForm())
+    content.querySelectorAll('[data-section]').forEach((tab) => tab.addEventListener('click', () => renderSystem(tab.dataset.section)))
+    addButton.addEventListener('click', () => openForm())
     dialog.querySelectorAll('.close-dialog').forEach((button) => button.addEventListener('click', () => dialog.close()))
     form.addEventListener('submit', async (event) => {
       event.preventDefault()
@@ -211,7 +237,8 @@ export function renderDashboard(supabase, onSignOut) {
         numero: Number(form.elements.numero.value),
         email: form.elements.email.value.trim(),
       }
-      if (!values.nombre || !values.codigo || !Number.isInteger(values.numero) || values.numero < 1 || values.numero > 2147483647) {
+      if (!regionView) values.region_id = form.elements.region_id.value
+      if (!values.nombre || !values.codigo || (!regionView && !values.region_id) || !Number.isInteger(values.numero) || values.numero < 1 || values.numero > 2147483647) {
         formMessage.textContent = 'Completa todos los campos correctamente.'
         return
       }
@@ -220,22 +247,24 @@ export function renderDashboard(supabase, onSignOut) {
       formMessage.textContent = ''
       try {
         const query = editing
-          ? supabase.from('distritales').update(values).eq('id', editing.id)
-          : supabase.from('distritales').insert(values)
+          ? supabase.from(kind).update(values).eq('id', editing.id)
+          : supabase.from(kind).insert(values)
         const { data, error } = await query.select('id').maybeSingle()
         if (error || !data) {
           formMessage.textContent = error?.code === '23505'
-            ? 'El código, número o correo ya pertenece a otra distrital.'
-            : 'No se pudo guardar la distrital. Revisa los datos y tus permisos.'
+            ? `El código, número o correo ya pertenece a otra ${singular}.`
+            : !regionView && error?.code === '23514'
+              ? 'La región seleccionada debe estar activa. Actualiza la lista e inténtalo nuevamente.'
+              : `No se pudo guardar la ${singular}. Revisa los datos y tus permisos.`
           return
         }
         dialog.close()
         if (await load()) {
           message.classList.add('success')
-          message.textContent = editing ? 'Distrital actualizada correctamente.' : 'Distrital creada correctamente.'
+          message.textContent = `${regionView ? 'Región' : 'Distrital'} ${editing ? 'actualizada' : 'creada'} correctamente.`
         }
       } catch {
-        formMessage.textContent = 'No se pudo guardar la distrital. Inténtalo nuevamente.'
+        formMessage.textContent = `No se pudo guardar la ${singular}. Inténtalo nuevamente.`
       } finally {
         button.disabled = false
       }
